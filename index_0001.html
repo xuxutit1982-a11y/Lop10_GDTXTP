@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src * data: blob: 'unsafe-inline' 'unsafe-eval'; script-src * 'unsafe-inline' 'unsafe-eval'; connect-src * 'unsafe-inline'; img-src * data: blob: 'unsafe-inline'; frame-src *; style-src * 'unsafe-inline'; font-src * data: blob: 'unsafe-inline';">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2563eb">
+<style>
+:root{
+  --bg-1:#f8fbff; --bg-2:#eef7ff; --surface:#ffffff; --surface-2:#f8fbff;
+  --text-1:#16324f; --text-2:#49627d; --line:#dbe7f3; --line-strong:#bfd4e7;
+  --shadow:0 18px 50px rgba(38,70,108,.12); --shadow-soft:0 8px 24px rgba(38,70,108,.08);
+  --primary:#2563eb; --primary-2:#1d4ed8; --accent:#0ea5e9; --success:#16a34a;
+  --warning:#f59e0b; --danger:#ef4444; --base-size:32px; --opt-size:28px; --badge-size:50px;
+  --math-scale:112%; --radius-xl:24px; --radius-lg:18px; --radius-md:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+  background:radial-gradient(circle at top left,#ffffff 0%,#f6fbff 32%,transparent 55%),linear-gradient(180deg,var(--bg-1) 0%,var(--bg-2) 100%);
+  color:var(--text-1); min-height:100dvh; overflow-x:hidden; overflow-y:auto;
+}
+body.before-start .exam-shell, body.before-start .nav-arrow, body.before-start #floatingSubmitBtn{display:none!important}
+body.before-submit .btn-reveal, body.before-submit .btn-explain, body.before-submit .btn-check{display:none!important}
+body.after-submit .btn-reveal, body.after-submit .btn-explain{display:flex!important}
+.start-screen{
+  min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px;
+}
+.start-card{
+  width:min(96%,760px); background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%); border:1px solid rgba(191,212,231,.85);
+  border-radius:28px; box-shadow:var(--shadow); padding:34px 30px; position:relative; overflow:hidden;
+}
+.start-card::before{content:""; position:absolute; inset:0 0 auto 0; height:7px; background:linear-gradient(90deg,var(--primary),var(--accent),#22c55e)}
+.start-title{font-size:42px; font-weight:900; text-align:center; margin:6px 0 10px; color:#16324f}
+.start-subtitle{font-size:19px; color:var(--text-2); text-align:center; margin-bottom:24px}
+.start-group{display:flex; flex-direction:column; gap:10px; margin-bottom:20px}
+.start-label{font-size:18px; font-weight:700}
+.start-input{
+  width:100%; padding:18px 20px; border-radius:18px; border:2px solid #cdddeb; outline:none;
+  font-size:24px; font-weight:700; color:var(--text-1); background:#fff; box-shadow:var(--shadow-soft)
+}
+.start-input:focus{border-color:#93c5fd; box-shadow:0 0 0 5px rgba(59,130,246,.12)}
+.start-actions{display:flex; justify-content:center; margin-top:16px}
+.start-btn{
+  min-width:220px; border:none; border-radius:18px; padding:16px 26px; cursor:pointer; color:#fff;
+  background:linear-gradient(135deg,#2563eb 0%,#0ea5e9 100%); font-size:24px; font-weight:900; box-shadow:0 14px 26px rgba(37,99,235,.22)
+}
+.start-btn:hover{transform:translateY(-2px)}
+.start-btn.secondary{background:linear-gradient(135deg,#64748b 0%,#334155 100%)}
+.start-btn.secondary:hover{transform:translateY(-2px)}
+.start-actions.column{flex-direction:column; gap:12px; align-items:center}
+.start-note{margin-top:18px; text-align:center; color:var(--text-2); font-size:15px}
+.exam-topbar{
+  width:min(95%,1480px); margin:10px auto 0; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+}
+.exam-user-badge,.exam-progress-badge{
+  background:#fff; border:1px solid var(--line-strong); border-radius:999px; padding:10px 18px; box-shadow:var(--shadow-soft); font-weight:800;
+}
+.exam-shell{display:flex; flex-direction:column; align-items:center; min-height:100dvh}
+.slide-container{
+  width:min(95%,1480px); height:calc(100dvh - 90px); margin:9px auto 18px; background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+  border:1px solid rgba(191,212,231,.85); border-radius:var(--radius-xl); box-shadow:var(--shadow);
+  padding:22px 28px 20px; display:none; flex-direction:column; position:relative; overflow:hidden;
+}
+.slide-container::before{content:""; position:absolute; inset:0 0 auto 0; height:6px; background:linear-gradient(90deg,var(--primary),var(--accent),#22c55e)}
+.slide-container.active{display:flex; animation:slideIn .28s ease-out}
+.q-header{display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--line)}
+.header-left,.header-right{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.part-badge{background:linear-gradient(135deg,var(--primary) 0%, var(--accent) 100%); color:#fff; padding:11px 22px; border-radius:999px; font-size:19px; font-weight:800; text-transform:uppercase; box-shadow:0 10px 20px rgba(37,99,235,.24)}
+.zoom-btn,.timer,.btn-exit-html,.slide-counter,.btn-action,.btn-option,.btn-tf,input.answer-input,#floatingSubmitBtn{transition:all .2s ease}
+.zoom-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;color:var(--text-1);font-size:22px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-soft)}
+.zoom-btn:hover{transform:translateY(-1px);background:#f6fbff;border-color:#9fc1df}
+.timer{font-size:22px;color:var(--text-1);font-weight:800;background:linear-gradient(180deg,#ffffff 0%, #f4f9ff 100%);padding:10px 22px;border-radius:999px;cursor:pointer;border:1px solid var(--line-strong);box-shadow:var(--shadow-soft);display:flex;align-items:center;gap:8px;min-width:190px;justify-content:center}
+.timer.running{color:#b91c1c;background:linear-gradient(180deg,#fff4f4 0%, #fee2e2 100%);border-color:#fca5a5;animation:pulse 1s infinite}
+.btn-exit-html{background:linear-gradient(135deg,#fb7185 0%, var(--danger) 100%);color:#fff;border:none;padding:10px 22px;border-radius:999px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 12px 24px rgba(239,68,68,.22)}
+.content-wrapper{flex-grow:1;overflow-y:auto;padding-right:10px;padding-bottom:20px;display:flex;flex-direction:column}
+.content-wrapper::-webkit-scrollbar{width:10px}
+.content-wrapper::-webkit-scrollbar-thumb{background:#cfe0ef;border-radius:999px;border:2px solid #f6fbff}
+.question-content{font-size:var(--base-size);font-weight:600;color:var(--text-1);margin-bottom:12px;line-height:1.55;text-align:justify}
+.q-label{display:inline-flex;align-items:center;justify-content:center;min-width:86px;padding:6px 14px;margin-right:10px;border-radius:999px;color:#fff;background:linear-gradient(135deg,#f59e0b 0%, #f97316 100%);font-weight:900;box-shadow:0 8px 18px rgba(249,115,22,.24)}
+mjx-container{font-size:var(--math-scale)!important;margin:0 3px!important}
+.img-container{text-align:center;margin:8px 0 14px;width:100%;padding:10px 0}
+.real-image{display:inline-block;max-width:92%;height:auto;max-height:410px;border-radius:18px;border:1px solid #cfe0ef;background:#fff;box-shadow:var(--shadow-soft);padding:6px;cursor:zoom-in}
+.options-stack{display:flex;flex-direction:column;gap:12px;width:100%}
+.options-stack .btn-option{width:100%;display:flex;align-items:flex-start}
+.options-stack .opt-text{flex:1}
+.btn-option{background:linear-gradient(180deg,#ffffff 0%, #f9fcff 100%);border:1px solid var(--line-strong);padding:16px 16px;font-size:var(--opt-size);border-radius:18px;cursor:pointer;text-align:left;font-weight:600;color:var(--text-1);display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-soft)}
+.btn-option:hover{transform:translateY(-2px);border-color:#9fc1df;background:#ffffff}
+.opt-badge{width:var(--badge-size);height:var(--badge-size);background:linear-gradient(135deg,var(--success) 0%, #22c55e 100%);color:#fff;border-radius:14px;display:flex;justify-content:center;align-items:center;font-weight:900;flex-shrink:0;box-shadow:0 10px 18px rgba(34,197,94,.18)}
+.btn-option.selected-answer{border-color:#60a5fa!important;background:linear-gradient(180deg,#eff6ff 0%, #dbeafe 100%)!important}
+.btn-option.correct{border-color:#86efac!important;background:linear-gradient(180deg,#f0fdf4 0%, #dcfce7 100%)!important}
+.btn-option.wrong{border-color:#fca5a5!important;background:linear-gradient(180deg,#fff5f5 0%, #fee2e2 100%)!important}
+.tf-container{display:flex;flex-direction:column;gap:14px;margin:8px 0 22px}
+.tf-row{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(180deg,#ffffff 0%, #f9fcff 100%);padding:16px 18px;border-radius:18px;border:1px solid #dbe7f3;box-shadow:var(--shadow-soft)}
+.tf-content{font-size:var(--opt-size);font-weight:600;color:var(--text-1);flex-grow:1}
+.tf-buttons{display:flex;gap:12px;min-width:180px}
+.btn-tf{border:1px solid var(--line-strong);background:linear-gradient(180deg,#ffffff 0%, #f4f9ff 100%);padding:11px 0;border-radius:12px;font-weight:900;cursor:pointer;flex:1;color:var(--text-2);text-align:center;font-size:22px;box-shadow:var(--shadow-soft)}
+.btn-tf.selected-answer{border-color:#60a5fa!important;background:#dbeafe!important;color:#1d4ed8!important}
+.btn-tf.user-correct{background:linear-gradient(135deg,#22c55e 0%, #16a34a 100%)!important;color:#fff!important;border-color:#16a34a!important}
+.btn-tf.user-wrong{background:linear-gradient(135deg,#f87171 0%, #ef4444 100%)!important;color:#fff!important;border-color:#dc2626!important}
+.btn-tf.reveal-true{border:2px solid #22c55e!important;color:#166534!important;background:#ecfdf5!important}
+.btn-tf.reveal-false{border:2px solid #ef4444!important;color:#b91c1c!important;background:#fef2f2!important}
+.short-answer-area{display:flex;flex-direction:column;align-items:center;margin:6px 0 28px;width:100%}
+.input-group{position:relative;width:min(74%, 820px)}
+input.answer-input{width:100%;padding:18px 24px;font-size:30px;border:2px solid #cdddeb;border-radius:18px;outline:none;text-align:center;font-weight:800;color:var(--text-1);background:linear-gradient(180deg,#ffffff 0%, #f8fbff 100%);box-shadow:var(--shadow-soft)}
+input.answer-input:focus{border-color:#93c5fd;background:#fff;box-shadow:0 0 0 5px rgba(59,130,246,.12)}
+.explanation-box{display:none;margin-top:18px;padding:22px 24px;background:linear-gradient(180deg,#f4fbff 0%, #e9f7ff 100%);border:1px solid #bae6fd;border-left:8px solid var(--accent);border-radius:18px;animation:fadeIn .35s;box-shadow:var(--shadow-soft)}
+.explanation-title{font-weight:900;color:#0369a1;margin-bottom:10px;font-size:26px;display:flex;align-items:center;gap:10px}
+.explanation-content{font-size:var(--opt-size);color:var(--text-1);line-height:1.65}
+.actions-area{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.btn-action{color:#fff;border:none;padding:12px 22px;font-size:18px;font-weight:800;border-radius:14px;cursor:pointer;min-width:170px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 22px rgba(15,23,42,.12)}
+.btn-reveal{background:linear-gradient(135deg,#f59e0b 0%, #f97316 100%)}
+.btn-check{background:linear-gradient(135deg,#3b82f6 0%, var(--primary-2) 100%)}
+.btn-explain{background:linear-gradient(135deg,#10b981 0%, #059669 100%)}
+.slide-counter{font-size:18px;font-weight:900;color:var(--text-1);background:linear-gradient(180deg,#ffffff 0%, #edf6ff 100%);padding:10px 22px;border-radius:999px;border:1px solid #d7e6f3;box-shadow:var(--shadow-soft)}
+.nav-arrow{position:fixed;top:50%;transform:translateY(-50%);width:58px;height:74px;background:rgba(37,99,235,.16);color:#fff;font-size:34px;border:none;border-radius:18px;cursor:pointer;transition:.25s;z-index:100;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(10px);box-shadow:0 12px 28px rgba(37,99,235,.18)}
+.nav-arrow:hover{background:rgba(37,99,235,.9);transform:translateY(-50%) scale(1.04)}
+.nav-prev{left:10px}.nav-next{right:10px}
+#floatingSubmitBtn{position:fixed;right:18px;bottom:18px;z-index:150;background:linear-gradient(135deg,#16a34a 0%,#22c55e 100%);color:#fff;border:none;border-radius:999px;padding:16px 24px;font-size:20px;font-weight:900;box-shadow:0 18px 30px rgba(34,197,94,.24);cursor:pointer}
+#floatingSubmitBtn:hover{transform:translateY(-2px)}
+.result-overlay{position:fixed; inset:0; background:rgba(15,23,42,.38); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px; z-index:300}
+.result-overlay.show{display:flex}
+.result-card{width:min(96%,1200px); max-height:92dvh; overflow:auto; background:#fff; border-radius:28px; box-shadow:var(--shadow); border:1px solid var(--line-strong); padding:26px}
+.result-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:16px}
+.result-title{font-size:34px; font-weight:900; color:#16324f}
+.result-summary{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:14px 0 18px}
+.summary-box{background:#f8fbff; border:1px solid #dbe7f3; border-radius:18px; padding:14px 16px; box-shadow:var(--shadow-soft)}
+.summary-box .k{font-size:14px; color:var(--text-2); margin-bottom:6px}.summary-box .v{font-size:28px; font-weight:900}
+.result-table{width:100%; border-collapse:collapse; overflow:hidden; border-radius:18px; box-shadow:var(--shadow-soft)}
+.result-table th,.result-table td{border:1px solid #dbe7f3; padding:10px 12px; font-size:16px; vertical-align:top}
+.result-table th{background:#eff6ff; text-align:center}
+.result-table td:nth-child(1),.result-table td:nth-child(2),.result-table td:nth-child(5),.result-table td:nth-child(6){text-align:center}
+.badge-ok,.badge-no{display:inline-flex; align-items:center; justify-content:center; min-width:88px; padding:6px 10px; border-radius:999px; font-weight:800}
+.badge-ok{background:#dcfce7; color:#166534}.badge-no{background:#fee2e2; color:#b91c1c}
+.result-actions{display:flex; justify-content:flex-end; gap:12px; flex-wrap:wrap; margin-top:18px}
+.result-btn{border:none; border-radius:14px; padding:12px 18px; font-size:16px; font-weight:800; cursor:pointer}
+.result-btn.primary{background:#2563eb; color:#fff}.result-btn.gray{background:#e5eef8; color:#16324f}
+.ranking-overlay{position:fixed; inset:0; background:rgba(15,23,42,.38); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px; z-index:310}
+.ranking-overlay.show{display:flex}
+.ranking-card{width:min(96%,1000px); max-height:92dvh; overflow:auto; background:#fff; border-radius:28px; box-shadow:var(--shadow); border:1px solid var(--line-strong); padding:26px}
+.ranking-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:16px}
+.ranking-title{font-size:34px; font-weight:900; color:#16324f}
+.ranking-note{color:#49627d; font-size:15px; margin-top:6px}
+.ranking-empty{padding:26px; text-align:center; color:var(--text-2); font-size:18px; background:#f8fbff; border:1px dashed #bfd4e7; border-radius:18px}
+.rank-badge{display:inline-flex; align-items:center; justify-content:center; min-width:42px; height:42px; border-radius:50%; font-weight:900; color:#fff}
+.rank-1{background:linear-gradient(135deg,#f59e0b 0%,#f97316 100%)}
+.rank-2{background:linear-gradient(135deg,#94a3b8 0%,#64748b 100%)}
+.rank-3{background:linear-gradient(135deg,#b45309 0%,#92400e 100%)}
+.rank-other{background:linear-gradient(135deg,#60a5fa 0%,#2563eb 100%)}
+
+.feedback-popup{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) scale(.75);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;z-index:9999;pointer-events:none;transition:all .35s cubic-bezier(.175,.885,.32,1.275);filter:drop-shadow(0 18px 30px rgba(15,23,42,.2));background:rgba(255,255,255,.96);padding:20px 44px;border-radius:28px;text-align:center;border:4px solid transparent;backdrop-filter:blur(8px)}
+.feedback-popup.correct{border-color:#4ade80;color:#15803d}.feedback-popup.wrong{border-color:#f87171;color:#b91c1c}.feedback-popup .emoji{font-size:92px;line-height:1;margin-bottom:10px}.feedback-popup .message{font-size:36px;font-weight:900;white-space:nowrap}
+.feedback-popup.pop{transform:translate(-50%,-50%) scale(1);opacity:1}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(248,113,113,.35)}70%{box-shadow:0 0 0 14px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
+@media (max-width:1024px){:root{--base-size:26px;--opt-size:23px;--badge-size:44px;--math-scale:106%}}
+@media (max-width:768px){
+  :root{--base-size:20px;--opt-size:18px;--badge-size:36px;--math-scale:100%}
+  .start-title{font-size:30px}.start-btn{width:100%; font-size:20px}.start-actions.column{align-items:stretch}.start-input{font-size:20px}
+  .exam-topbar{width:100%; padding:0 12px}.slide-container{width:100%;height:calc(100dvh - 78px);padding:14px;border-radius:0;margin:0;border:none}
+  .q-header{flex-direction:column;align-items:stretch}.header-left,.header-right{justify-content:space-between;width:100%}
+  .part-badge{font-size:15px;padding:8px 14px}.btn-exit-html,.timer{font-size:15px;padding:8px 14px;min-width:118px}.zoom-btn{width:36px;height:36px;font-size:18px}
+  .tf-row{flex-direction:column;align-items:stretch}.tf-content{margin-bottom:8px}.tf-buttons{min-width:100%}.input-group{width:100%}
+  input.answer-input{font-size:24px;padding:15px}.nav-arrow{display:none}.actions-area{gap:10px}.btn-action{flex:1;min-width:130px;font-size:15px;padding:10px}.slide-counter{font-size:15px;width:100%;text-align:center;order:3;margin-top:4px}
+  #floatingSubmitBtn{left:12px; right:12px; bottom:12px; border-radius:18px}
+}
+</style>
+<script>
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']], processEscapes: true }, chtml: { scale: 1, matchFontHeight: false } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style id="imath-options-stack-style">.options-stack{display:flex;flex-direction:column;gap:12px;width:100%;}.options-stack .btn-option{width:100%;display:flex;align-items:flex-start;}.options-stack .opt-text{flex:1;}</style></head>
+<body class="before-start before-submit">
+<div id="startScreen" class="start-screen">
+  <div class="start-card">
+    <div class="start-title">BÀI THI TRẮC NGHIỆM</div>
+    <div class="start-subtitle">Nhập họ và tên học sinh trước khi vào làm bài.</div>
+    <div class="start-group">
+      <label for="studentNameInput" class="start-label">Họ tên học sinh</label>
+      <input id="studentNameInput" class="start-input" type="text" placeholder="Ví dụ: Trần Văn A" autocomplete="name">
+    </div>
+    <div class="start-actions column">
+      <button class="start-btn" onclick="startExam()">VÀO THI</button>
+      <button class="start-btn secondary" onclick="openRankingBoard()">BẢNG XẾP HẠNG</button>
+    </div>
+    <div class="start-note">Họ tên sẽ được lưu lại trong trình duyệt để phục vụ thống kê kết quả.</div>
+  </div>
+</div>
+
+<audio id="bgMusic" preload="auto"></audio>
+
+<div class="exam-shell">
+  <div class="exam-topbar">
+    <div id="studentBadge" class="exam-user-badge">👤 Học sinh: Chưa nhập</div>
+    <div id="progressBadge" class="exam-progress-badge">📝 Tiến độ: 0/0 câu</div>
+  </div>
+
+  <button class="nav-arrow nav-prev" onclick="prevSlide()" title="Câu trước">❮</button>
+  <button class="nav-arrow nav-next" onclick="nextSlide()" title="Câu sau">❯</button>
+
+  <button id="floatingSubmitBtn" onclick="submitExam()">NỘP BÀI</button>
+
+  <div class="slide-container" id="slide-0"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 1:</span> Số các phần tử của tập hợp $D=\{n\in \mathbb{N}| 3&lt; n &lt;24, n \text{ là số nguyên tố} \}$</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${6}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${10}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">C</div> <div class="opt-text">${7}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${4}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-0">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Số các phần tử của tập hợp $D=\{n\in \mathbb{N}| 3&lt; n &lt;24, n \text{ là số nguyên tố} \}$<br><br>A. ${6}$.	   B. ${10}$.	    C. ${7}$.	     D. ${4}$.<br><br>Lời giải:<br> Chọn C <br> $D=\{5; 7; 11; 13; 17; 19; 23\}$.<br><br>Số phần tử là: 7.</div></div></div></div><div class="slide-container" id="slide-1"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 2:</span> Cặp số nào sau đây là nghiệm của hệ bất phương trình $\left\{ \begin{array}{l}<br>3 x + 4 y - 2 \ge 0\\<br>x\le 7\\<br>y \le 7<br>\end{array} \right.$?</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">(-9, 2).</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">(17, 12).</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">(17, 5).</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">$(4;1)$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-1">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cặp số nào sau đây là nghiệm của hệ bất phương trình $\left\{ \begin{array}{l} <br>    3 x + 4 y - 2 \ge 0\\ <br>    x\le 7\\ <br>    y \le 7<br>    \end{array} \right.$?<br>A. (-9, 2).	   B. (17, 12).	    C. (17, 5).	     D. $(4;1)$.<br><br>Lời giải:<br> Chọn D <br> $(4;1)$ thỏa mãn hệ bất phương trình đã cho.</div></div></div></div><div class="slide-container" id="slide-2"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 3:</span> Tìm tập xác định của hàm số $y=\sqrt{2 - x}$.</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">$D=\left(-\infty;2\right]$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${D=\mathbb{R} \backslash \{2\}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${D=\left(2;+\infty\right)}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${D=\left(-\infty;2\right)}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-2">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Tìm tập xác định của hàm số $y=\sqrt{2 - x}$.<br><br>A. $D=\left(-\infty;2\right]$.	   B. ${D=\mathbb{R} \backslash \{2\}}$.	    C. ${D=\left(2;+\infty\right)}$.	    D. ${D=\left(-\infty;2\right)}$.<br><br>Lời giải:<br> Chọn A<br>Hàm số xác định khi $2 - x\ge 0 \Leftrightarrow x \le 2$.</div></div></div></div><div class="slide-container" id="slide-3"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 4:</span> Số giao điểm của ${(P)}$: $y=4 x^{2} + 24 x + 38$ với trục hoành là?</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${4}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${3}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${2}$ .</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">${0}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-3">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Số giao điểm của ${(P)}$:  $y=4 x^{2} + 24 x + 38$ với trục hoành là?<br><br>A.  ${4}$.	   B. ${3}$.	    C. ${2}$ .	     D.  ${0}$.<br><br>Lời giải:<br> Chọn D <br> Vì phương trình hoành độ giao điểm $- 5 x^{2} - 10 x + 15 =0$ vô nghiệm phân biệt nên số giao điểm của Parabol với trục hoành bằng ${0}$.</div></div></div></div><div class="slide-container" id="slide-4"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 5:</span> Cho tam giác ${ABC}$ với $BC=a,AC=b,AB=c$. Gọi ${R}$ là bán kính đường tròn ngoại tiếp tam giác ${ABC}$. Khẳng định nào sau đây đúng</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$\dfrac{c}{\sin A}=2R$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$\dfrac{c}{\cos C}=2R$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">C</div> <div class="opt-text">$\dfrac{AB}{\sin C}=2R$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$\dfrac{BC}{\cos A}=2R$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-4">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho tam giác ${ABC}$ với $BC=a,AC=b,AB=c$. Gọi ${R}$ là bán kính đường tròn ngoại tiếp tam giác ${ABC}$. Khẳng định nào sau đây đúng<br>A. $\dfrac{c}{\sin A}=2R$.	   B. $\dfrac{c}{\cos C}=2R$.	    C. $\dfrac{AB}{\sin C}=2R$.	     D. $\dfrac{BC}{\cos A}=2R$.<br><br>Lời giải:<br> Chọn C <br> $\dfrac{AB}{\sin C}=2R$ là khẳng định đúng.</div></div></div></div><div class="slide-container" id="slide-5"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 6:</span> Cho tam giác ${ACD}$ đều có cạnh bằng ${3}$. Độ dài của vectơ $\overrightarrow{u}=\overrightarrow{DA}+\overrightarrow{AC}$ là</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${0,75}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${3 \sqrt{3}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${1,5}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">${3}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-5">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho tam giác ${ACD}$ đều có cạnh bằng ${3}$. Độ dài của vectơ $\overrightarrow{u}=\overrightarrow{DA}+\overrightarrow{AC}$ là<br><br>A. ${0,75}$.	   B. ${3 \sqrt{3}}$.	    C. ${1,5}$.	     D. ${3}$.<br><br>Lời giải:<br> Chọn D <br> $|\overrightarrow{u}|=|\overrightarrow{DC}|=3$.</div></div></div></div><div class="slide-container" id="slide-6"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 7:</span> Trong hệ trục ${Oxy}$, cho hai véctơ $\overrightarrow{m}$ và $\overrightarrow{b}$ có $|\overrightarrow{m}|=8$, $|\overrightarrow{b}|=9$ và góc $(\overrightarrow{m},\overrightarrow{b})=30^\circ$. Tính tích vô hướng $\overrightarrow{m}.\overrightarrow{b}$.</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">${\overrightarrow{m}.\overrightarrow{b}=36 \sqrt{3}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${\overrightarrow{m}.\overrightarrow{b}=36}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${\overrightarrow{m}.\overrightarrow{b}=17}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${\overrightarrow{m}.\overrightarrow{b}=72}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-6">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong hệ trục ${Oxy}$, cho hai véctơ $\overrightarrow{m}$ và $\overrightarrow{b}$ có $|\overrightarrow{m}|=8$, $|\overrightarrow{b}|=9$ và góc $(\overrightarrow{m},\overrightarrow{b})=30^\circ$. Tính tích vô hướng $\overrightarrow{m}.\overrightarrow{b}$. <br><br>A. ${\overrightarrow{m}.\overrightarrow{b}=36 \sqrt{3}}$.	   B. ${\overrightarrow{m}.\overrightarrow{b}=36}$.	    C. ${\overrightarrow{m}.\overrightarrow{b}=17}$.	     D. ${\overrightarrow{m}.\overrightarrow{b}=72}$.<br><br>Lời giải:<br> Chọn A<br>$\overrightarrow{m}.\overrightarrow{b}=36sqrt(3)$.</div></div></div></div><div class="slide-container" id="slide-7"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 8:</span> Cho mẫu số liệu như sau: 28, 25, 7, 24, 29, 9, 21, 26, 29, 20, 30, 27, 10. Giá trị nào sau đây là một mốt của mẫu số liệu đã cho.</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${25}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${7}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${28}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">${29}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-7">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho mẫu số liệu như sau: 28, 25, 7, 24, 29, 9, 21, 26, 29, 20, 30, 27, 10. Giá trị nào sau đây là một mốt của mẫu số liệu đã cho.<br><br>A. ${25}$.	   B. ${7}$.	    C. ${28}$.	     D. ${29}$.<br><br>Lời giải:<br> Chọn D <br> Mốt của mẫu số liệu đã cho là: ${29}$ với tần số xuất hiện là 2.</div></div></div></div><div class="slide-container" id="slide-8"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 9:</span> Cho mẫu số liệu như sau: 13; 21; 17; 14; 13; 17; 17; 10; 14; 9; 8; 18. Tìm khoảng biến thiên của mẫu số liệu đã cho.</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">${13}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${14,25}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${14}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${14,19}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-8">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho mẫu số liệu như sau: 13; 21; 17; 14; 13; 17; 17; 10; 14; 9; 8; 18. Tìm khoảng biến thiên của mẫu số liệu đã cho.<br><br>A. ${13}$.	   B. ${14,25}$.	    C. ${14}$.	     D. ${14,19}$.<br><br>Lời giải:<br> Chọn A <br> Khoảng biến thiên của mẫu số liệu: $R=21-8=13$.</div></div></div></div><div class="slide-container" id="slide-9"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 10:</span> Tìm tập nghiệm của bất phương trình ${3 x^{2} + 30 x + 75&gt;0}$.</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$S=\mathbb{R}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">B</div> <div class="opt-text">$S=\mathbb{R} \backslash \left\{-5\right\}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$S=\left(-5;+\infty \right)$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$S=\emptyset$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-9">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Tìm tập nghiệm của bất phương trình ${3 x^{2} + 30 x + 75&gt;0}$.<br><br>A. $S=\mathbb{R}$.	   B. $S=\mathbb{R} \backslash \left\{-5\right\}$.	     C. $S=\left(-5;+\infty \right)$.	     D. $S=\emptyset$.<br><br>Lời giải:<br> Chọn B<br>Ta có $3 x^{2} + 30 x + 75=0$ có nghiệm kép $x=-5$ và hệ số $a=3&gt;0$ nên tập nghiệm là: $S=\mathbb{R} \backslash \left\{-5\right\}$.</div></div></div></div><div class="slide-container" id="slide-10"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 11:</span> Trong một cửa hàng có 17 cuốn vở ô li và 9 cuốn vở kẻ ngang. Hỏi có bao nhiêu cách chọn mua một cuốn vở ô li hoặc một cuốn vở kẻ ngang từ cửa hàng này?</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">${26}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${29}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${8}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${153}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-10">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong một cửa hàng có 17 cuốn vở ô li và 9 cuốn vở kẻ ngang. Hỏi có bao nhiêu cách chọn mua một cuốn vở ô li hoặc một cuốn vở kẻ ngang từ cửa hàng này?<br><br>A. ${26}$.	   B. ${29}$.	     C. ${8}$.	     D. ${153}$.<br><br>Lời giải:<br> Chọn A<br>Theo quy tắc cộng ta có số cách chọn là: $17+9=26$.</div></div></div></div><div class="slide-container" id="slide-11"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 12:</span> Có bao nhiêu số tự nhiên có ${7}$ chữ số khác nhau được lập từ ${7}$ chữ số ${1;2;...;7}$ .</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${8!}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${9!}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${5!}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">${7!}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-11">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Có bao nhiêu số tự nhiên có ${7}$ chữ số khác nhau được lập từ ${7}$ chữ số ${1;2;...;7}$ .<br><br>A. ${8!}$.	   B. ${9!}$.	    C. ${5!}$.	     D. ${7!}$.<br><br>Lời giải:<br> Chọn D<br> Có ${7}!$ số tự nhiên có ${7}$ chữ số khác nhau được lập từ ${7}$ chữ số ${1;2;...;7}$</div></div></div></div><div class="slide-container" id="slide-12"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 13:</span> Khai triển biểu thức $\left(3 x - 1\right)^{4}$ ta được kết quả là</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$27 x^{3} - 27 x^{2} + 9 x - 1$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$243 x^{5} - 405 x^{4} + 270 x^{3} - 90 x^{2} + 15 x - 1$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">C</div> <div class="opt-text">$81 x^{4} - 108 x^{3} + 54 x^{2} - 12 x + 1$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$81 x^{4} + 108 x^{3} + 54 x^{2} + 12 x + 1$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-12">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Khai triển biểu thức $\left(3 x - 1\right)^{4}$ ta được kết quả là<br><br>A. $27 x^{3} - 27 x^{2} + 9 x - 1$.	   B. $243 x^{5} - 405 x^{4} + 270 x^{3} - 90 x^{2} + 15 x - 1$.	    C. $81 x^{4} - 108 x^{3} + 54 x^{2} - 12 x + 1$.	     D. $81 x^{4} + 108 x^{3} + 54 x^{2} + 12 x + 1$.<br><br>Lời giải:<br> Chọn C<br>Áp dụng công thức khai triển Niu-tơn ta được: <br><br>$\left(3 x - 1\right)^{4}=81 x^{4} - 108 x^{3} + 54 x^{2} - 12 x + 1$.</div></div></div></div><div class="slide-container" id="slide-13"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 14:</span> Một cửa hàng có 27 cái bút bi khác nhau và 12 cái bút mực khác nhau. Chọn ngẫu nhiên một cái bút bi và một cái bút mực. Số phần tử của không gian mẫu là</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${39}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${44}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">C</div> <div class="opt-text">${324}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${741}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-13">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Một cửa hàng có 27 cái bút bi khác nhau và 12 cái bút mực khác nhau. Chọn ngẫu nhiên một cái bút bi và một cái bút mực. Số phần tử của không gian mẫu là<br><br>A. ${39}$.	   B. ${44}$.	     C. ${324}$.	     D. ${741}$.<br><br>Lời giải:<br> Chọn C<br>Số phần tử của không gian mẫu là: $n(\Omega)=27.12=324$.</div></div></div></div><div class="slide-container" id="slide-14"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 15:</span> Gieo ngẫu nhiên một con xúc sắc cân đối và đồng chất. Xác suất để xuất hiện mặt có số chấm chẵn là</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${\frac{1}{8}}$ .</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">B</div> <div class="opt-text">${\frac{1}{2}}$ .</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${\frac{3}{7}}$ .</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${\frac{2}{7}}$ .</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-14">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Gieo ngẫu nhiên một con xúc sắc cân đối và đồng chất. Xác suất để xuất hiện mặt có số chấm chẵn là<br><br>A. ${\frac{1}{8}}$  .	   B. ${\frac{1}{2}}$ .	    C.  ${\frac{3}{7}}$ .	     D. ${\frac{2}{7}}$  .<br><br>Lời giải:<br> Chọn B <br>  Xác suất để xuất hiện mặt mặt có số chấm chẵn là ${\frac{1}{2}}$.</div></div></div></div><div class="slide-container" id="slide-15"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 16:</span> Trong mặt phẳng tọa độ ${Oxy}$, cho hai điểm $A(-9;10)$ và $H(-3;-4)$. Tìm độ dài đoạn thẳng ${AH}$.</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${AH=20}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${AH=18}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${AH=232}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">${AH=2 \sqrt{58}}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-15">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong mặt phẳng tọa độ ${Oxy}$, cho hai điểm $A(-9;10)$ và $H(-3;-4)$. Tìm độ dài đoạn thẳng ${AH}$.<br><br>A. ${AH=20}$.   B. ${AH=18}$.    C. ${AH=232}$.     D. ${AH=2 \sqrt{58}}$.<br><br>Lời giải:<br> Chọn D <br> ${AH=2 \sqrt{58}}$.</div></div></div></div><div class="slide-container" id="slide-16"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 17:</span> Trong mặt phẳng tọa độ ${Oxy}$, cho điểm ${N(2;0)}$ và đường thẳng $d_1:- 4 x + 5 y - 7=0$. Tính khoảng cách từ điểm ${N(2;0)}$ đến đường thẳng ${d_1}$.</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">${ \dfrac{15 \sqrt{41}}{41}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${ 4}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${ \dfrac{63}{10}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${ \dfrac{8}{5}}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-16">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong mặt phẳng tọa độ ${Oxy}$, cho điểm ${N(2;0)}$ và đường thẳng $d_1:- 4 x + 5 y - 7=0$. Tính khoảng cách từ điểm ${N(2;0)}$ đến đường thẳng ${d_1}$.<br><br>A. ${ \dfrac{15 \sqrt{41}}{41}}$.	   B. ${ 4}$.	    C. ${ \dfrac{63}{10}}$.	     D. ${ \dfrac{8}{5}}$.<br><br>Lời giải:<br> Chọn A<br>$ d(N,d_1)=\dfrac{|(-4).2+5.0-7|} {\sqrt{16+25}}=\dfrac{15 \sqrt{41}}{41}$.</div></div></div></div><div class="slide-container" id="slide-17"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 18:</span> Trong mặt phẳng với hệ tọa độ $(Oxy)$, cho đường tròn ${(C)}:\left(x + 3\right)^{2}+\left(y + 6\right)^{2}=2304$. Bán kính của đường tròn ${(C)}$ là</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${R=2304}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${R=96}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">C</div> <div class="opt-text">${R=48}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${R=4 \sqrt{3}}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-17">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong mặt phẳng với hệ tọa độ $(Oxy)$, cho đường tròn ${(C)}:\left(x + 3\right)^{2}+\left(y + 6\right)^{2}=2304$. Bán kính của đường tròn ${(C)}$ là<br><br>A. ${R=2304}$.	   B. ${R=96}$.	    C. ${R=48}$.	    D. ${R=4 \sqrt{3}}$.<br><br>Lời giải:<br> Chọn C<br>Đường tròn ${(C)}$ có tọa độ bán kính là: $R=\sqrt{2304}=48$.</div></div></div></div><div class="slide-container" id="slide-18"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 19:</span> Trong mặt phẳng ${Oxy}$, cho elip $ {(E)}:\frac{x^{2}}{400}+\dfrac{y^2}{289}=1$. Độ dài tiêu cự bằng</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${40}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${4 \sqrt{5}}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">C</div> <div class="opt-text">${2 \sqrt{111}}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${34}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-18">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong mặt phẳng ${Oxy}$, cho elip $ {(E)}:\frac{x^{2}}{400}+\dfrac{y^2}{289}=1$. Độ dài tiêu cự bằng<br><br>A. ${40}$.	   B. ${4 \sqrt{5}}$.	    C. ${2 \sqrt{111}}$.	    D. ${34}$.<br><br>Lời giải:<br> Chọn C<br>Ta có: $c^2=a^2-b^2=400-289=111 \Rightarrow c=\sqrt{111}$. Độ dài tiêu cự bằng $2c={2 \sqrt{111}}$.</div></div></div></div><div class="slide-container" id="slide-19"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 20:</span> Cho hai tập hợp $F=\{x\in \mathbb{R}| -1&lt;x&lt;7\}$ và $B=\{x\in \mathbb{R}| 4&lt;x&lt;10\}$. Tập hợp $F\backslash B$ là</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$F\backslash B=(4;7]$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$F\backslash B=(4;10)$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$F\backslash B=(7;10)$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">$F\backslash B=(-1;4]$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-19">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho hai tập hợp $F=\{x\in \mathbb{R}| -1&lt;x&lt;7\}$ và $B=\{x\in \mathbb{R}| 4&lt;x&lt;10\}$.  Tập hợp $F\backslash B$ là<br>A. $F\backslash B=(4;7]$.	   B. $F\backslash B=(4;10)$.	    C. $F\backslash B=(7;10)$.	     D. $F\backslash B=(-1;4]$.<br><br>Lời giải:<br> Chọn D <br> $F=\{x\in \mathbb{R}| -1&lt;x&lt;7\}=(-1;7)$.<br><br>$B=\{x\in \mathbb{R}| 4&lt;x&lt;10\}=(4;10)$.<br><br>$F\backslash B=(-1;4]$.</div></div></div></div><div class="slide-container" id="slide-20"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 21:</span> Trong các phát biểu sau phát biểu nào là mệnh đề đúng?</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">Bạn Hồng có thích học môn Văn không?.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">B</div> <div class="opt-text">${31}$ là số thực.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${64}$ chia hết cho ${7}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">Phương trình ${x^{2} - 9 x + 18=0}$ vô nghiệm.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-20">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong các phát biểu sau phát biểu nào là mệnh đề đúng?<br><br>A. Bạn Hồng có thích học môn Văn không?.<br>   B. ${31}$ là số thực.<br>    C. ${64}$ chia hết cho ${7}$.<br>     D. Phương trình ${x^{2} - 9 x + 18=0}$ vô nghiệm.<br><br>Lời giải:<br> Chọn B <br> ${31}$ là số thực là khẳng định đúng.</div></div></div></div><div class="slide-container" id="slide-21"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 22:</span> Trong các hàm số sau, hàm số nào là hàm số bậc hai?</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">$y=\frac{1}{\sqrt{2 x + 5}} $.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$y=\frac{1}{4 x^{2} - 16}$ .</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$y=\frac{2 x - 4}{2 - x}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">$y=4 x^{2} - x - 2$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-21">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong các hàm số sau, hàm số nào là hàm số bậc hai?<br><br>A. $y=\frac{1}{\sqrt{2 x + 5}} $.	   B. $y=\frac{1}{4 x^{2} - 16}$ .	    C.  $y=\frac{2 x - 4}{2 - x}$.	     D.  $y=4 x^{2} - x - 2$.<br><br>Lời giải:<br> Chọn D <br>  Hàm số bậc hai là $y=4 x^{2} - x - 2$.</div></div></div></div><div class="slide-container" id="slide-22"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 23:</span> Cho tam giác ${ABC}$ có ${BC=a, AC=b, AB=c}$. Trong các khẳng định sau, khẳng định nào là khẳng định đúng?</div><div class="options-stack"><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">A</div> <div class="opt-text">$c^2=a^2+b^2-2ab\cos C$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">$b^2=a^2+c^2-2ac\sin B$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">$a^2=b^2+c^2-2bc\sin A$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">$c^2=a^2-b^2+2ab\cos C$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-22">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Cho tam giác ${ABC}$ có ${BC=a, AC=b, AB=c}$. Trong các khẳng định sau, khẳng định nào là khẳng định đúng?<br>A. $c^2=a^2+b^2-2ab\cos C$.	   B. $b^2=a^2+c^2-2ac\sin B$.<br>    C. $a^2=b^2+c^2-2bc\sin A$.	     D. $c^2=a^2-b^2+2ab\cos C$.<br><br>Lời giải:<br> Chọn A <br> $c^2=a^2+b^2-2ab\cos C$ là khẳng định đúng.</div></div></div></div><div class="slide-container" id="slide-23"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 24:</span> Có bao nhiêu cách xếp ${4}$ bạn vào một hàng ngang.</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${16}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${4}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">C</div> <div class="opt-text">${24}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${12}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-23">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Có bao nhiêu cách xếp ${4}$ bạn vào một hàng ngang.<br><br>A. ${16}$.	   B. ${4}$.	     C. ${24}$.	     D. ${12}$.<br><br>Lời giải:<br> Chọn C<br>Mỗi cách chọn là một hoán vị của ${4}$ phần tử.<br> Số cách chọn là: ${4!=24}$.</div></div></div></div><div class="slide-container" id="slide-24"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 25:</span> Trong mặt phẳng tọa độ ${Oxy}$, cho đường thẳng ${d}:\left\{ \begin{array}{l}x = -4\\ y = -4+2t\end{array} \right.,t \in \mathbb{R}$. Véctơ nào sau đây là một véctơ chỉ phương của đường thẳng ${d}$?</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${\overrightarrow{{u}}=(2;8)}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">B</div> <div class="opt-text">${\overrightarrow{{u}}=(0;8)}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${\overrightarrow{{u}}=(8;0)}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${\overrightarrow{{u}}=(-2;-8)}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-24">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong mặt phẳng tọa độ ${Oxy}$, cho đường thẳng ${d}:\left\{ \begin{array}{l}x = -4\\ y = -4+2t\end{array} \right.,t \in \mathbb{R}$. Véctơ nào sau đây là một véctơ chỉ phương của đường thẳng ${d}$?<br><br>A. ${\overrightarrow{{u}}=(2;8)}$.	   B. ${\overrightarrow{{u}}=(0;8)}$.	     C. ${\overrightarrow{{u}}=(8;0)}$.	     D. ${\overrightarrow{{u}}=(-2;-8)}$.<br><br>Lời giải:<br> Chọn B<br>$d:\left\{ \begin{array}{l}x = -4\\ y = -4+2t\end{array} \right.,t \in \mathbb{R}$ có một véctơ chỉ phương là $\overrightarrow{u}=(0;2)$ hoặc $\overrightarrow{u}=(0;-2)$.</div></div></div></div><div class="slide-container" id="slide-25"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 26:</span> Trong mặt phẳng với hệ tọa độ $(Oxy)$, cho đường tròn ${(C)}:\left(x - 7\right)^{2}+y^{2}=90$. Tọa độ tâm ${I}$ của đường tròn ${(C)}$ là</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${I(0;-7)}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">B</div> <div class="opt-text">${I(7;0)}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${I(-7;0)}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${I(0;7)}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-25">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong mặt phẳng với hệ tọa độ $(Oxy)$, cho đường tròn ${(C)}:\left(x - 7\right)^{2}+y^{2}=90$. Tọa độ tâm ${I}$ của đường tròn ${(C)}$ là<br><br>A. ${I(0;-7)}$.	   B. ${I(7;0)}$.	    C. ${I(-7;0)}$.	    D. ${I(0;7)}$.<br><br>Lời giải:<br> Chọn B<br>Đường tròn ${(C)}$ có tọa độ tâm là: ${I(7;0)}$.</div></div></div></div><div class="slide-container" id="slide-26"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 27:</span> Trong mặt phẳng tọa độ ${Oxy}$, cho hai điểm $M(-1;-6)$ và $C(3;-7)$. Tìm tọa độ véctơ $\overrightarrow{MC}$.</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${\overrightarrow{MC}=(1;- \frac{13}{2})}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">B</div> <div class="opt-text">${\overrightarrow{MC}=(-4;1)}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${\overrightarrow{MC}=(2;-13)}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">D</div> <div class="opt-text">${\overrightarrow{MC}=(4;-1)}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-26">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong mặt phẳng tọa độ ${Oxy}$, cho hai điểm $M(-1;-6)$ và $C(3;-7)$. Tìm tọa độ véctơ $\overrightarrow{MC}$.<br><br>A. ${\overrightarrow{MC}=(1;- \frac{13}{2})}$.   B. ${\overrightarrow{MC}=(-4;1)}$.    C. ${\overrightarrow{MC}=(2;-13)}$.     D. ${\overrightarrow{MC}=(4;-1)}$.<br><br>Lời giải:<br> Chọn D <br> $\overrightarrow{MC}=(4;-1)$.</div></div></div></div><div class="slide-container" id="slide-27"><div class="q-header"><div class="header-left"><div class="part-badge">PHẦN I (Trắc nghiệm)</div></div><div class="header-right"><button class="zoom-btn" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button><button class="zoom-btn" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button><div class="timer" onclick="startTimer(this)" ondblclick="editTimer(this)" data-time="60" title="Click: Chạy/Dừng. Click đúp: Sửa thời gian.">⏳ Bắt đầu (01:00)</div><button class="btn-exit-html" onclick="document.title='EXIT_FULL_SCREEN'" title="Thoát chế độ trình chiếu (Phím Esc)">❌ Thoát</button></div></div><div class="content-wrapper"><div class="question-content"><span class="q-label">Câu 28:</span> Trong mặt phẳng tọa độ ${Oxy}$, cho đường thẳng ${d}:- 5 x - 3 y=0$. Véctơ nào sau đây là một véctơ pháp tuyến của đường thẳng ${d}$?</div><div class="options-stack"><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">A</div> <div class="opt-text">${\overrightarrow{{n}}=(5;-3)}$.</div></div><div class="btn-option" data-correct="true" onclick="checkChoice(this, true)"><div class="opt-badge">B</div> <div class="opt-text">${\overrightarrow{{n}}=(5;3)}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">C</div> <div class="opt-text">${\overrightarrow{{n}}=(-3;-5)}$.</div></div><div class="btn-option" data-correct="false" onclick="checkChoice(this, false)"><div class="opt-badge">D</div> <div class="opt-text">${\overrightarrow{{n}}=(3;5)}$.</div></div></div><div class="actions-area"><button class="btn-action btn-reveal" onclick="revealAnswerMC(this)">👁 HIỆN ĐÁP ÁN</button><div class="slide-counter" id="counter-27">Câu ? / ?</div><button class="btn-action btn-explain" onclick="toggleExpl(this)">💡 XEM LỜI GIẢI</button></div><div class="explanation-box"><div class="explanation-title">📝 LỜI GIẢI CHI TIẾT:</div><div class="explanation-content">Trong mặt phẳng tọa độ ${Oxy}$, cho đường thẳng ${d}:- 5 x - 3 y=0$. Véctơ nào sau đây là một véctơ pháp tuyến của đường thẳng ${d}$?<br><br>A. ${\overrightarrow{{n}}=(5;-3)}$.	   B. ${\overrightarrow{{n}}=(5;3)}$.	     C. ${\overrightarrow{{n}}=(-3;-5)}$.	     D. ${\overrightarrow{{n}}=(3;5)}$.<br><br>Lời giải:<br> Chọn B<br>$d:- 5 x - 3 y=0$ có một véctơ pháp tuyến là $\overrightarrow{n}=(-5;-3)$ hoặc $\overrightarrow{n}=(5;3)$.</div></div></div></div>
+</div>
+
+<div id="resultOverlay" class="result-overlay">
+  <div class="result-card">
+    <div class="result-head">
+      <div>
+        <div class="result-title">KẾT QUẢ BÀI LÀM</div>
+        <div id="resultStudentLine" style="margin-top:6px;color:#49627d;font-size:17px;font-weight:700"></div>
+      </div>
+    </div>
+    <div id="resultSummary" class="result-summary"></div>
+    <div style="overflow:auto">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Loại</th>
+            <th>Nội dung trả lời</th>
+            <th>Đáp án đúng</th>
+            <th>Kết quả</th>
+            <th>Điểm</th>
+          </tr>
+        </thead>
+        <tbody id="resultTableBody"></tbody>
+      </table>
+    </div>
+    <div class="result-actions">
+      <button class="result-btn gray" onclick="returnToHome()">VỀ TRANG CHỦ</button>
+      <button class="result-btn gray" onclick="closeResultOverlay()">Đóng</button>
+      <button class="result-btn primary" onclick="window.print()">In kết quả</button>
+    </div>
+  </div>
+</div>
+
+<div id="rankingOverlay" class="ranking-overlay">
+  <div class="ranking-card">
+    <div class="ranking-head">
+      <div>
+        <div class="ranking-title">BẢNG XẾP HẠNG</div>
+        <div class="ranking-note" id="rankingSourceNote">Nguồn dữ liệu: chưa chọn file lưu kết quả.</div>
+      </div>
+    </div>
+    <div style="overflow:auto">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>Hạng</th>
+            <th>Học sinh</th>
+            <th>Tổng điểm</th>
+            <th>Lần nộp</th>
+            <th>Thời điểm</th>
+          </tr>
+        </thead>
+        <tbody id="rankingTableBody"></tbody>
+      </table>
+    </div>
+    <div id="rankingEmpty" class="ranking-empty" style="display:none">Chưa có dữ liệu xếp hạng.</div>
+    <div class="result-actions">
+      <button class="result-btn gray" onclick="closeRankingOverlay()">Đóng</button>
+      <button class="result-btn gray" onclick="selectScoreFile()">Chọn file kết quả</button>
+      <button class="result-btn primary" onclick="createScoreFile()">Tạo file kết quả mới</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentSlide = 0, slides = [], timerInterval = null, examStarted = false, examSubmitted = false;
+let audioCtx = null;
+const SCORE_FILE_NAME = 'Bang_xep_hang_imath.json';
+let scoreFileHandle = null;
+const MUSIC_FILES = ["music_1.mp3", "music_2.mp3", "music_3.mp3"];
+let bgMusic = null;
+let currentMusicIndex = -1;
+let musicEnabled = true;
+
+function getAudioCtx(){ if(!audioCtx){ const Ctx = window.AudioContext || window.webkitAudioContext; if(Ctx) audioCtx = new Ctx(); } return audioCtx; }
+function playSound(type){
+  const ctx = getAudioCtx(); if(!ctx) return; if(ctx.state === 'suspended') ctx.resume();
+  const osc = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;
+  osc.connect(gain); gain.connect(ctx.destination);
+  if(type === 'correct'){ osc.type='sine'; osc.frequency.setValueAtTime(800,now); osc.frequency.exponentialRampToValueAtTime(1200,now+.1); gain.gain.setValueAtTime(.35,now); gain.gain.exponentialRampToValueAtTime(.01,now+.25); }
+  else if(type === 'wrong'){ osc.type='sawtooth'; osc.frequency.setValueAtTime(180,now); osc.frequency.exponentialRampToValueAtTime(110,now+.18); gain.gain.setValueAtTime(.28,now); gain.gain.exponentialRampToValueAtTime(.01,now+.25); }
+  else { osc.type='square'; osc.frequency.setValueAtTime(420,now); gain.gain.setValueAtTime(.25,now); gain.gain.exponentialRampToValueAtTime(.01,now+.4); }
+  osc.start(now); osc.stop(now+.4);
+}
+
+function setupBackgroundMusic(){
+  bgMusic = document.getElementById('bgMusic');
+  if(!bgMusic) return;
+  bgMusic.volume = 0.35;
+  bgMusic.addEventListener('ended', ()=>{
+    if(examStarted && !examSubmitted && musicEnabled){
+      playRandomBackgroundMusic();
+    }
+  });
+  bgMusic.addEventListener('error', ()=>{
+    console.log('Không phát được file nhạc:', bgMusic?.src || '');
+    if(examStarted && !examSubmitted && musicEnabled){
+      playRandomBackgroundMusic(true);
+    }
+  });
+}
+function stopBackgroundMusic(){
+  if(!bgMusic) return;
+  try{ bgMusic.pause(); }catch(e){}
+  try{ bgMusic.currentTime = 0; }catch(e){}
+}
+function playRandomBackgroundMusic(forceDifferent=false){
+  if(!musicEnabled) return;
+  if(!bgMusic) setupBackgroundMusic();
+  if(!bgMusic) return;
+  const files = Array.isArray(MUSIC_FILES) ? MUSIC_FILES.filter(Boolean) : [];
+  if(!files.length) return;
+  let idx = Math.floor(Math.random() * files.length);
+  if(forceDifferent && files.length > 1 && idx === currentMusicIndex){
+    idx = (idx + 1 + Math.floor(Math.random() * (files.length - 1))) % files.length;
+  }
+  currentMusicIndex = idx;
+  const chosen = files[idx];
+  bgMusic.src = encodeURI(chosen);
+  bgMusic.load();
+  const p = bgMusic.play();
+  if(p && typeof p.then === 'function'){
+    p.catch(err => console.log('Trình duyệt chặn phát nhạc hoặc không tìm thấy file:', chosen, err));
+  }
+}
+
+function normalizeAnswer(v){ return String(v ?? '').trim().toLowerCase().replace(/\s+/g,'').replace(/,/g,'.'); }
+function decodeB64(b64){ try{return decodeURIComponent(escape(atob(b64 || '')));}catch(e){return '';}}
+function escapeHtml(str){ return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+
+function getExamId(){
+  const title = document.title || 'Game';
+  return title.replace(/\.html?$/i,'').trim() || 'Game';
+}
+function getLocalRankingKey(){ return 'imath_ranking_' + getExamId(); }
+function safeJsonParse(raw, fallback){ try{ return JSON.parse(raw); }catch(e){ return fallback; } }
+function normalizeRankingRecords(records){
+  if(!Array.isArray(records)) return [];
+  return records.map((r, idx) => ({
+    student: String(r?.student || 'Chưa rõ').trim() || 'Chưa rõ',
+    totalScore: Number(r?.totalScore || 0),
+    submittedAt: String(r?.submittedAt || ''),
+    examId: String(r?.examId || getExamId()),
+    attemptId: String(r?.attemptId || `${Date.now()}_${idx}`),
+    details: Array.isArray(r?.details) ? r.details : []
+  }));
+}
+function compareRanking(a,b){
+  if((b.totalScore||0) !== (a.totalScore||0)) return (b.totalScore||0) - (a.totalScore||0);
+  const ta = Date.parse(a.submittedAt) || 0, tb = Date.parse(b.submittedAt) || 0;
+  return ta - tb;
+}
+function getStoredRankingLocal(){ return normalizeRankingRecords(safeJsonParse(localStorage.getItem(getLocalRankingKey()) || '[]', [])); }
+function setStoredRankingLocal(records){ localStorage.setItem(getLocalRankingKey(), JSON.stringify(normalizeRankingRecords(records))); }
+
+async function readScoreRecordsFromHandle(){
+  if(!scoreFileHandle) return null;
+  const file = await scoreFileHandle.getFile();
+  const txt = await file.text();
+  return normalizeRankingRecords(safeJsonParse(txt || '[]', []));
+}
+async function writeScoreRecordsToHandle(records){
+  if(!scoreFileHandle) return false;
+  const writable = await scoreFileHandle.createWritable();
+  await writable.write(JSON.stringify(normalizeRankingRecords(records), null, 2));
+  await writable.close();
+  return true;
+}
+async function ensureHandlePermission(mode='readwrite'){
+  if(!scoreFileHandle) return false;
+  if((await scoreFileHandle.queryPermission({mode})) === 'granted') return true;
+  return (await scoreFileHandle.requestPermission({mode})) === 'granted';
+}
+async function selectScoreFile(){
+  if(!window.showOpenFilePicker){
+    alert('Trình duyệt này không hỗ trợ chọn file kết quả. Hệ thống sẽ dùng bộ nhớ trình duyệt trên máy này.');
+    return false;
+  }
+  try{
+    const [handle] = await window.showOpenFilePicker({
+      multiple:false,
+      suggestedName:SCORE_FILE_NAME,
+      types:[{description:'JSON files', accept:{'application/json':['.json']}}]
+    });
+    scoreFileHandle = handle;
+    await ensureHandlePermission('readwrite');
+    const records = await readScoreRecordsFromHandle();
+    if(records === null){
+      await writeScoreRecordsToHandle([]);
+    }
+    updateRankingSourceNote();
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+async function createScoreFile(){
+  if(!window.showSaveFilePicker){
+    alert('Trình duyệt này không hỗ trợ tạo file kết quả trực tiếp. Hệ thống sẽ dùng bộ nhớ trình duyệt trên máy này.');
+    return false;
+  }
+  try{
+    scoreFileHandle = await window.showSaveFilePicker({
+      suggestedName:SCORE_FILE_NAME,
+      types:[{description:'JSON files', accept:{'application/json':['.json']}}]
+    });
+    await ensureHandlePermission('readwrite');
+    await writeScoreRecordsToHandle([]);
+    updateRankingSourceNote();
+    alert('Đã tạo file kết quả. Thầy/cô nên lưu file này cùng thư mục chứa Game.html.');
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+async function loadRankingRecords(){
+  if(scoreFileHandle && await ensureHandlePermission('readwrite')){
+    try{
+      const fileRecords = await readScoreRecordsFromHandle();
+      if(fileRecords) return fileRecords.filter(r => (r.examId || getExamId()) === getExamId());
+    }catch(err){}
+  }
+  return getStoredRankingLocal();
+}
+async function saveRankingRecord(record){
+  const localRecords = getStoredRankingLocal();
+  localRecords.push(record);
+  setStoredRankingLocal(localRecords);
+  if(scoreFileHandle && await ensureHandlePermission('readwrite')){
+    try{
+      const fileRecords = await readScoreRecordsFromHandle() || [];
+      fileRecords.push(record);
+      await writeScoreRecordsToHandle(fileRecords);
+    }catch(err){
+      console.warn('Không ghi được file kết quả:', err);
+    }
+  }
+}
+function updateRankingSourceNote(){
+  const el = document.getElementById('rankingSourceNote');
+  if(!el) return;
+  if(scoreFileHandle){
+    el.textContent = 'Nguồn dữ liệu: file ' + (scoreFileHandle.name || SCORE_FILE_NAME) + '.';
+  }else{
+    el.textContent = 'Nguồn dữ liệu: bộ nhớ trình duyệt trên máy này. Muốn lưu chung thư mục Game.html, hãy bấm “Tạo file kết quả mới” hoặc “Chọn file kết quả”.';
+  }
+}
+function formatDateTimeDisplay(v){
+  if(!v) return '';
+  const d = new Date(v);
+  if(isNaN(d.getTime())) return String(v);
+  return d.toLocaleString('vi-VN');
+}
+function buildRankingTable(records){
+  const body = document.getElementById('rankingTableBody');
+  const empty = document.getElementById('rankingEmpty');
+  if(!body || !empty) return;
+  const sorted = [...records].sort(compareRanking);
+  if(!sorted.length){
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  body.innerHTML = sorted.map((r, idx) => {
+    const rank = idx + 1;
+    const rankCls = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-other';
+    return `<tr>
+      <td><span class="rank-badge ${rankCls}">${rank}</span></td>
+      <td>${escapeHtml(r.student || 'Chưa rõ')}</td>
+      <td><b>${formatScore(Number(r.totalScore || 0))}</b></td>
+      <td>${idx + 1}</td>
+      <td>${escapeHtml(formatDateTimeDisplay(r.submittedAt))}</td>
+    </tr>`;
+  }).join('');
+}
+async function openRankingBoard(){
+  updateRankingSourceNote();
+  const records = await loadRankingRecords();
+  buildRankingTable(records);
+  document.getElementById('rankingOverlay').classList.add('show');
+}
+function closeRankingOverlay(){ document.getElementById('rankingOverlay').classList.remove('show'); }
+
+function startExam(){
+  const inp = document.getElementById('studentNameInput');
+  const name = (inp.value || '').trim();
+  if(!name){ inp.focus(); inp.style.borderColor = '#ef4444'; return; }
+  localStorage.setItem('imath_student_name', name);
+  document.getElementById('studentBadge').textContent = '👤 Học sinh: ' + name;
+  document.body.classList.remove('before-start');
+  document.getElementById('startScreen').style.display = 'none';
+  examStarted = true;
+  setupBackgroundMusic();
+  playRandomBackgroundMusic();
+  renderSlide(0);
+  updateProgress();
+}
+
+function renderSlide(i){
+  const all = document.querySelectorAll('.slide-container');
+  if(!all.length) return;
+  currentSlide = Math.max(0, Math.min(i, all.length - 1));
+  all.forEach((s, idx) => s.classList.toggle('active', idx === currentSlide));
+  all.forEach((s, idx) => { const c = s.querySelector('.slide-counter'); if(c) c.textContent = `Câu ${idx + 1} / ${all.length}`; });
+  updateProgress();
+  if(window.MathJax?.typesetPromise) MathJax.typesetPromise([all[currentSlide]]).catch(()=>{});
+}
+function nextSlide(){ if(!examStarted) return; renderSlide(currentSlide + 1); }
+function prevSlide(){ if(!examStarted) return; renderSlide(currentSlide - 1); }
+function changeFontSize(delta){
+  const root = document.documentElement; const styles = getComputedStyle(root);
+  const base = parseFloat(styles.getPropertyValue('--base-size')) || 32;
+  const opt = parseFloat(styles.getPropertyValue('--opt-size')) || 28;
+  root.style.setProperty('--base-size', Math.max(16, base + delta) + 'px');
+  root.style.setProperty('--opt-size', Math.max(14, opt + delta) + 'px');
+}
+function startTimer(el){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; el.classList.remove('running'); return; }
+  let timeLeft = parseInt(el.getAttribute('data-time') || '60', 10);
+  el.classList.add('running');
+  timerInterval = setInterval(()=>{
+    timeLeft -= 1;
+    if(timeLeft < 0){ clearInterval(timerInterval); timerInterval = null; el.classList.remove('running'); el.textContent = '⏰ Hết giờ'; playSound('timeup'); return; }
+    const mm = String(Math.floor(timeLeft / 60)).padStart(2,'0');
+    const ss = String(timeLeft % 60).padStart(2,'0');
+    el.textContent = `⏳ ${mm}:${ss}`;
+    el.setAttribute('data-time', String(timeLeft));
+  }, 1000);
+}
+function editTimer(el){
+  const raw = prompt('Nhập số phút cho bộ đếm giờ:', '1');
+  if(raw === null) return;
+  const minutes = Math.max(1, parseInt(raw, 10) || 1); const seconds = minutes * 60;
+  el.setAttribute('data-time', String(seconds));
+  el.textContent = `⏳ Bắt đầu (${String(minutes).padStart(2,'0')}:00)`;
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; el.classList.remove('running'); }
+}
+function showFeedback(ok, slide){
+  let pop = slide.querySelector('.feedback-popup');
+  if(!pop){ pop = document.createElement('div'); pop.className = 'feedback-popup'; pop.innerHTML = '<div class="emoji"></div><div class="message"></div>'; slide.appendChild(pop); }
+  pop.className = 'feedback-popup ' + (ok ? 'correct' : 'wrong');
+  pop.querySelector('.emoji').textContent = ok ? '🎉' : '❌';
+  pop.querySelector('.message').textContent = ok ? 'Đã lưu lựa chọn' : 'Đã lưu lựa chọn';
+  requestAnimationFrame(()=>pop.classList.add('pop')); setTimeout(()=>pop.classList.remove('pop'), 650);
+}
+function checkChoice(btn, isCorrect){
+  const slide = btn.closest('.slide-container'); if(!slide || examSubmitted) return;
+  slide.querySelectorAll('.btn-option').forEach(b => b.classList.remove('selected-answer'));
+  btn.classList.add('selected-answer');
+  slide.dataset.answered = 'true';
+  showFeedback(true, slide);
+  updateProgress();
+}
+function revealAnswerMC(btn){
+  const slide = btn.closest('.slide-container');
+  const corr = slide.querySelector('.btn-option[data-correct="true"]');
+  if(corr) corr.classList.add('correct');
+  const selected = slide.querySelector('.btn-option.selected-answer');
+  if(selected && selected !== corr) selected.classList.add('wrong');
+}
+function checkTF(btn, userChoice){
+  const row = btn.closest('.tf-row'); const slide = btn.closest('.slide-container'); if(!row || examSubmitted) return;
+  row.querySelectorAll('.btn-tf').forEach(b => b.classList.remove('selected-answer','user-correct','user-wrong'));
+  btn.classList.add('selected-answer');
+  row.dataset.userChoice = String(userChoice);
+  const allRows = slide.querySelectorAll('.tf-row');
+  const done = Array.from(allRows).every(r => ['true','false'].includes(r.dataset.userChoice));
+  if(done) slide.dataset.answered = 'true';
+  showFeedback(true, slide); updateProgress();
+}
+function revealAnswerTF(btn){
+  const slide = btn.closest('.slide-container');
+  slide.querySelectorAll('.tf-row').forEach(row => {
+    const isTrue = row.getAttribute('data-correct') === 'true';
+    row.querySelectorAll('.btn-tf').forEach(b => {
+      if(b.innerText==='Đ' && isTrue) b.classList.add('reveal-true');
+      if(b.innerText==='S' && !isTrue) b.classList.add('reveal-false');
+    });
+    const selected = row.querySelector('.btn-tf.selected-answer');
+    if(selected){
+      const chosen = selected.innerText.trim() === 'Đ';
+      selected.classList.add(chosen === isTrue ? 'user-correct' : 'user-wrong');
+    }
+  });
+}
+function checkShort(btn, b64){
+  const slide = btn.closest('.slide-container'); const inp = slide.querySelector('input'); if(!inp || examSubmitted) return;
+  slide.dataset.answered = normalizeAnswer(inp.value) ? 'true' : 'false';
+  showFeedback(true, slide); updateProgress();
+}
+function revealShort(btn, b64){
+  const slide = btn.closest('.slide-container'); const input = slide.querySelector('input');
+  if(input) input.value = decodeB64(b64);
+}
+function toggleExpl(btn){ const box = btn.closest('.slide-container').querySelector('.explanation-box'); box.style.display = box.style.display==='block' ? 'none' : 'block'; }
+function handleEnter(e, id, b64){ if (e.key === 'Enter') checkShort(document.getElementById('btn-chk-'+id), b64); }
+function initSlides(data){ slides = Array.isArray(data) ? data : []; renderSlide(0); updateProgress(); }
+function initImageZoom(){ document.querySelectorAll('.real-image').forEach(img => img.addEventListener('wheel', function(e){ e.preventDefault(); let h = img.clientHeight; let delta = e.deltaY < 0 ? 40 : -40; let nh = h + delta; if(nh >= 150 && nh <= 1200){ img.style.maxHeight='none'; img.style.height = nh + 'px'; img.style.width='auto'; } })); }
+function updateProgress(){
+  const total = slides.length; let answered = 0;
+  document.querySelectorAll('.slide-container').forEach((slide, idx) => {
+    const type = slides[idx]?.type;
+    let ok = false;
+    if(type === 'mc') ok = !!slide.querySelector('.btn-option.selected-answer');
+    else if(type === 'tf') ok = Array.from(slide.querySelectorAll('.tf-row')).every(r => ['true','false'].includes(r.dataset.userChoice));
+    else if(type === 'short') ok = !!normalizeAnswer(slide.querySelector('input')?.value || '');
+    if(ok) answered += 1;
+  });
+  const el = document.getElementById('progressBadge'); if(el) el.textContent = `📝 Tiến độ: ${answered}/${total} câu`;
+}
+function getMcUserAnswer(slide){ const sel = slide.querySelector('.btn-option.selected-answer'); return sel ? (sel.querySelector('.opt-badge')?.textContent || '').trim() : 'Chưa trả lời'; }
+function getMcCorrectAnswer(slide){ const corr = slide.querySelector('.btn-option[data-correct="true"]'); return corr ? (corr.querySelector('.opt-badge')?.textContent || '').trim() : ''; }
+function getTfUserAnswer(slide){ return Array.from(slide.querySelectorAll('.tf-row')).map((row, i) => `${String.fromCharCode(97+i)}) ${row.dataset.userChoice === 'true' ? 'Đ' : row.dataset.userChoice === 'false' ? 'S' : '?'}`).join(' | '); }
+function getTfCorrectAnswer(slide){ return Array.from(slide.querySelectorAll('.tf-row')).map((row, i) => `${String.fromCharCode(97+i)}) ${row.dataset.correct === 'true' ? 'Đ' : 'S'}`).join(' | '); }
+function scoreTf(slide){ let score = 0; slide.querySelectorAll('.tf-row').forEach(row => { const chosen = row.dataset.userChoice; const correct = row.dataset.correct; const selected = row.querySelector('.btn-tf.selected-answer'); if(selected){ const ok = chosen === correct; selected.classList.add(ok ? 'user-correct' : 'user-wrong'); if(ok) score += 0.25; } }); return score; }
+function formatScore(num){ return (Math.round(num * 100) / 100).toFixed(2).replace(/\.00$/, '').replace('.', ','); }
+function submitExam(){
+  if(!examStarted || examSubmitted) return;
+  const total = slides.length;
+  const answered = document.getElementById('progressBadge')?.textContent || '';
+  const sure = confirm(`Bạn có chắc muốn nộp bài không?\n${answered}`);
+  if(!sure) return;
+  examSubmitted = true; document.body.classList.remove('before-submit'); document.body.classList.add('after-submit');
+  let totalScore = 0, details = [];
+  document.querySelectorAll('.slide-container').forEach((slide, idx) => {
+    const meta = slides[idx] || {}; let score = 0, userAns = 'Chưa trả lời', correctAns = '', result = false, typeLabel = '';
+    if(meta.type === 'mc'){
+      typeLabel = 'Trắc nghiệm'; userAns = getMcUserAnswer(slide); correctAns = getMcCorrectAnswer(slide);
+      const sel = slide.querySelector('.btn-option.selected-answer'); const corr = slide.querySelector('.btn-option[data-correct="true"]');
+      if(corr) corr.classList.add('correct'); if(sel && sel !== corr) sel.classList.add('wrong');
+      result = !!sel && !!corr && sel === corr; score = result ? 1 : 0;
+    }else if(meta.type === 'tf'){
+      typeLabel = 'Đúng-Sai'; userAns = getTfUserAnswer(slide); correctAns = getTfCorrectAnswer(slide);
+      score = scoreTf(slide); result = Math.abs(score - 1) < 1e-9;
+    }else{
+      typeLabel = 'Trả lời ngắn';
+      const input = slide.querySelector('input'); const user = normalizeAnswer(input?.value || ''); const corr = normalizeAnswer(meta.correct_answer || '');
+      userAns = (input?.value || '').trim() || 'Chưa trả lời'; correctAns = meta.correct_answer || '';
+      result = !!corr && user === corr; score = result ? 1 : 0;
+      if(input){ input.style.borderColor = result ? '#22c55e' : '#ef4444'; if(!result && meta.correct_answer) input.value = input.value || ''; }
+    }
+    totalScore += score;
+    details.push({ stt: idx + 1, typeLabel, userAns, correctAns, result, score });
+  });
+  buildResult(details, totalScore);
+  const resultRecord = {
+    student: localStorage.getItem('imath_student_name') || '',
+    totalScore,
+    submittedAt: new Date().toISOString(),
+    examId: getExamId(),
+    attemptId: 'attempt_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+    details
+  };
+  localStorage.setItem('imath_last_result', JSON.stringify(resultRecord));
+  saveRankingRecord(resultRecord);
+  document.getElementById('floatingSubmitBtn').style.display = 'none';
+}
+function buildResult(details, totalScore){
+  const name = localStorage.getItem('imath_student_name') || 'Chưa rõ';
+  document.getElementById('resultStudentLine').textContent = `Học sinh: ${name}`;
+  const mcCount = slides.filter(x => x.type === 'mc').length;
+  const tfCount = slides.filter(x => x.type === 'tf').length;
+  const saCount = slides.filter(x => x.type === 'short').length;
+  document.getElementById('resultSummary').innerHTML = `
+    <div class="summary-box"><div class="k">Học sinh</div><div class="v" style="font-size:20px">${escapeHtml(name)}</div></div>
+    <div class="summary-box"><div class="k">Tổng điểm</div><div class="v">${formatScore(totalScore)}</div></div>
+    <div class="summary-box"><div class="k">Số câu TN</div><div class="v">${mcCount}</div></div>
+    <div class="summary-box"><div class="k">Số câu Đ-S</div><div class="v">${tfCount}</div></div>
+    <div class="summary-box"><div class="k">Số câu TLN</div><div class="v">${saCount}</div></div>
+    <div class="summary-box"><div class="k">Thời điểm nộp</div><div class="v" style="font-size:20px">${escapeHtml(new Date().toLocaleString('vi-VN'))}</div></div>`;
+  document.getElementById('resultTableBody').innerHTML = details.map(d => `
+    <tr>
+      <td>${d.stt}</td>
+      <td>${escapeHtml(d.typeLabel)}</td>
+      <td>${escapeHtml(d.userAns)}</td>
+      <td>${escapeHtml(d.correctAns)}</td>
+      <td>${d.result ? '<span class="badge-ok">Đúng</span>' : '<span class="badge-no">Sai</span>'}</td>
+      <td>${formatScore(d.score)}</td>
+    </tr>`).join('');
+  document.getElementById('resultOverlay').classList.add('show');
+}
+function closeResultOverlay(){ document.getElementById('resultOverlay').classList.remove('show'); }
+function returnToHome(){
+  closeResultOverlay();
+  closeRankingOverlay();
+  examStarted = false;
+  examSubmitted = false;
+  currentSlide = 0;
+  stopBackgroundMusic();
+  document.body.classList.add('before-start','before-submit');
+  document.body.classList.remove('after-submit');
+  const startScreen = document.getElementById('startScreen');
+  if(startScreen) startScreen.style.display = 'flex';
+  const submitBtn = document.getElementById('floatingSubmitBtn');
+  if(submitBtn) submitBtn.style.display = '';
+  document.querySelectorAll('.slide-container').forEach((slide, idx) => {
+    slide.classList.remove('active');
+    slide.dataset.answered = 'false';
+    slide.querySelectorAll('.btn-option').forEach(b => b.classList.remove('selected-answer','correct','wrong','disabled'));
+    slide.querySelectorAll('.tf-row').forEach(row => {
+      delete row.dataset.userChoice;
+      row.querySelectorAll('.btn-tf').forEach(b => b.classList.remove('selected-answer','user-correct','user-wrong','reveal-true','reveal-false'));
+    });
+    slide.querySelectorAll('input.answer-input, .short-answer-area input').forEach(inp => {
+      inp.value = '';
+      inp.style.borderColor = '#cdddeb';
+    });
+    slide.querySelectorAll('.explanation-box').forEach(box => box.style.display = 'none');
+  });
+  const timers = document.querySelectorAll('.timer');
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  timers.forEach(el => {
+    el.classList.remove('running');
+    el.setAttribute('data-time','60');
+    el.textContent = '⏳ Bắt đầu (01:00)';
+  });
+  updateProgress();
+  const savedName = localStorage.getItem('imath_student_name') || '';
+  const input = document.getElementById('studentNameInput');
+  if(input){ input.value = ''; input.focus(); }
+  const badge = document.getElementById('studentBadge');
+  if(badge) badge.textContent = '👤 Học sinh: Chưa nhập';
+}
+
+let touchStartX = 0, touchEndX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+document.addEventListener('touchend', e => { if(document.activeElement?.tagName === 'INPUT') return; touchEndX = e.changedTouches[0].screenX; let diff = touchStartX - touchEndX; if (Math.abs(diff) > 60) { if (diff > 0) nextSlide(); else prevSlide(); } }, {passive: true});
+document.addEventListener('keydown', e => { if(!examStarted) return; if(e.key === 'ArrowRight') nextSlide(); if(e.key === 'ArrowLeft') prevSlide(); });
+window.addEventListener('DOMContentLoaded', function(){
+  try {
+    const savedName = localStorage.getItem('imath_student_name') || '';
+    document.getElementById('studentNameInput').value = savedName;
+    document.getElementById('studentBadge').textContent = '👤 Học sinh: ' + (savedName || 'Chưa nhập');
+    updateRankingSourceNote();
+    const data = [{"title": "Câu 1", "part": 1, "type": "mc", "content": "Số các phần tử của tập hợp $D=\\{n\\in \\mathbb{N}| 3< n <24, n \\text{ là số nguyên tố} \\}$", "images": [], "explanation": "Số các phần tử của tập hợp $D=\\{n\\in \\mathbb{N}| 3< n <24, n \\text{ là số nguyên tố} \\}$\n\nA. ${6}$.\t   B. ${10}$.\t    C. *${7}$.\t     D. ${4}$.\n\nLời giải:\n Chọn C \n $D=\\{5; 7; 11; 13; 17; 19; 23\\}$.\n\nSố phần tử là: 7. \n\n", "options": [{"label": "A", "text": "${6}$.", "is_correct": false}, {"label": "B", "text": "${10}$.", "is_correct": false}, {"label": "C", "text": "${7}$.", "is_correct": true}, {"label": "D", "text": "${4}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 2", "part": 1, "type": "mc", "content": "Cặp số nào sau đây là nghiệm của hệ bất phương trình $\\left\\{ \\begin{array}{l}\n3 x + 4 y - 2 \\ge 0\\\\\nx\\le 7\\\\\ny \\le 7\n\\end{array} \\right.$?", "images": [], "explanation": "Cặp số nào sau đây là nghiệm của hệ bất phương trình $\\left\\{ \\begin{array}{l} \n    3 x + 4 y - 2 \\ge 0\\\\ \n    x\\le 7\\\\ \n    y \\le 7\n    \\end{array} \\right.$?\nA. (-9, 2).\t   B. (17, 12).\t    C. (17, 5).\t     D. *$(4;1)$.\n\nLời giải:\n Chọn D \n $(4;1)$ thỏa mãn hệ bất phương trình đã cho. \n\n", "options": [{"label": "A", "text": "(-9, 2).", "is_correct": false}, {"label": "B", "text": "(17, 12).", "is_correct": false}, {"label": "C", "text": "(17, 5).", "is_correct": false}, {"label": "D", "text": "$(4;1)$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 3", "part": 1, "type": "mc", "content": "Tìm tập xác định của hàm số $y=\\sqrt{2 - x}$.", "images": [], "explanation": "Tìm tập xác định của hàm số $y=\\sqrt{2 - x}$.\n\nA. *$D=\\left(-\\infty;2\\right]$.\t   B. ${D=\\mathbb{R} \\backslash \\{2\\}}$.\t    C. ${D=\\left(2;+\\infty\\right)}$.\t    D. ${D=\\left(-\\infty;2\\right)}$.\n\nLời giải:\n Chọn A\nHàm số xác định khi $2 - x\\ge 0 \\Leftrightarrow x \\le 2$. \n\n", "options": [{"label": "A", "text": "$D=\\left(-\\infty;2\\right]$.", "is_correct": true}, {"label": "B", "text": "${D=\\mathbb{R} \\backslash \\{2\\}}$.", "is_correct": false}, {"label": "C", "text": "${D=\\left(2;+\\infty\\right)}$.", "is_correct": false}, {"label": "D", "text": "${D=\\left(-\\infty;2\\right)}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 4", "part": 1, "type": "mc", "content": "Số giao điểm của ${(P)}$: $y=4 x^{2} + 24 x + 38$ với trục hoành là?", "images": [], "explanation": " Số giao điểm của ${(P)}$:  $y=4 x^{2} + 24 x + 38$ với trục hoành là?\n\nA.  ${4}$.\t   B. ${3}$.\t    C. ${2}$ .\t     D. * ${0}$.\n\nLời giải:\n Chọn D \n Vì phương trình hoành độ giao điểm $- 5 x^{2} - 10 x + 15 =0$ vô nghiệm phân biệt nên số giao điểm của Parabol với trục hoành bằng ${0}$. \n\n", "options": [{"label": "A", "text": "${4}$.", "is_correct": false}, {"label": "B", "text": "${3}$.", "is_correct": false}, {"label": "C", "text": "${2}$ .", "is_correct": false}, {"label": "D", "text": "${0}$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 5", "part": 1, "type": "mc", "content": "Cho tam giác ${ABC}$ với $BC=a,AC=b,AB=c$. Gọi ${R}$ là bán kính đường tròn ngoại tiếp tam giác ${ABC}$. Khẳng định nào sau đây đúng", "images": [], "explanation": "Cho tam giác ${ABC}$ với $BC=a,AC=b,AB=c$. Gọi ${R}$ là bán kính đường tròn ngoại tiếp tam giác ${ABC}$. Khẳng định nào sau đây đúng\nA. $\\dfrac{c}{\\sin A}=2R$.\t   B. $\\dfrac{c}{\\cos C}=2R$.\t    C. *$\\dfrac{AB}{\\sin C}=2R$.\t     D. $\\dfrac{BC}{\\cos A}=2R$.\n\nLời giải:\n Chọn C \n $\\dfrac{AB}{\\sin C}=2R$ là khẳng định đúng. \n\n", "options": [{"label": "A", "text": "$\\dfrac{c}{\\sin A}=2R$.", "is_correct": false}, {"label": "B", "text": "$\\dfrac{c}{\\cos C}=2R$.", "is_correct": false}, {"label": "C", "text": "$\\dfrac{AB}{\\sin C}=2R$.", "is_correct": true}, {"label": "D", "text": "$\\dfrac{BC}{\\cos A}=2R$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 6", "part": 1, "type": "mc", "content": "Cho tam giác ${ACD}$ đều có cạnh bằng ${3}$. Độ dài của vectơ $\\overrightarrow{u}=\\overrightarrow{DA}+\\overrightarrow{AC}$ là", "images": [], "explanation": "Cho tam giác ${ACD}$ đều có cạnh bằng ${3}$. Độ dài của vectơ $\\overrightarrow{u}=\\overrightarrow{DA}+\\overrightarrow{AC}$ là\n\nA. ${0,75}$.\t   B. ${3 \\sqrt{3}}$.\t    C. ${1,5}$.\t     D. *${3}$.\n\nLời giải:\n Chọn D \n $|\\overrightarrow{u}|=|\\overrightarrow{DC}|=3$. \n\n", "options": [{"label": "A", "text": "${0,75}$.", "is_correct": false}, {"label": "B", "text": "${3 \\sqrt{3}}$.", "is_correct": false}, {"label": "C", "text": "${1,5}$.", "is_correct": false}, {"label": "D", "text": "${3}$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 7", "part": 1, "type": "mc", "content": "Trong hệ trục ${Oxy}$, cho hai véctơ $\\overrightarrow{m}$ và $\\overrightarrow{b}$ có $|\\overrightarrow{m}|=8$, $|\\overrightarrow{b}|=9$ và góc $(\\overrightarrow{m},\\overrightarrow{b})=30^\\circ$. Tính tích vô hướng $\\overrightarrow{m}.\\overrightarrow{b}$.", "images": [], "explanation": "Trong hệ trục ${Oxy}$, cho hai véctơ $\\overrightarrow{m}$ và $\\overrightarrow{b}$ có $|\\overrightarrow{m}|=8$, $|\\overrightarrow{b}|=9$ và góc $(\\overrightarrow{m},\\overrightarrow{b})=30^\\circ$. Tính tích vô hướng $\\overrightarrow{m}.\\overrightarrow{b}$. \n\nA. *${\\overrightarrow{m}.\\overrightarrow{b}=36 \\sqrt{3}}$.\t   B. ${\\overrightarrow{m}.\\overrightarrow{b}=36}$.\t    C. ${\\overrightarrow{m}.\\overrightarrow{b}=17}$.\t     D. ${\\overrightarrow{m}.\\overrightarrow{b}=72}$.\n\nLời giải:\n Chọn A\n$\\overrightarrow{m}.\\overrightarrow{b}=36*sqrt(3)$.\n \n\n", "options": [{"label": "A", "text": "${\\overrightarrow{m}.\\overrightarrow{b}=36 \\sqrt{3}}$.", "is_correct": true}, {"label": "B", "text": "${\\overrightarrow{m}.\\overrightarrow{b}=36}$.", "is_correct": false}, {"label": "C", "text": "${\\overrightarrow{m}.\\overrightarrow{b}=17}$.", "is_correct": false}, {"label": "D", "text": "${\\overrightarrow{m}.\\overrightarrow{b}=72}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 8", "part": 1, "type": "mc", "content": "Cho mẫu số liệu như sau: 28, 25, 7, 24, 29, 9, 21, 26, 29, 20, 30, 27, 10. Giá trị nào sau đây là một mốt của mẫu số liệu đã cho.", "images": [], "explanation": "Cho mẫu số liệu như sau: 28, 25, 7, 24, 29, 9, 21, 26, 29, 20, 30, 27, 10. Giá trị nào sau đây là một mốt của mẫu số liệu đã cho.\n\nA. ${25}$.\t   B. ${7}$.\t    C. ${28}$.\t     D. *${29}$.\n\nLời giải:\n Chọn D \n Mốt của mẫu số liệu đã cho là: ${29}$ với tần số xuất hiện là 2. \n\n", "options": [{"label": "A", "text": "${25}$.", "is_correct": false}, {"label": "B", "text": "${7}$.", "is_correct": false}, {"label": "C", "text": "${28}$.", "is_correct": false}, {"label": "D", "text": "${29}$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 9", "part": 1, "type": "mc", "content": "Cho mẫu số liệu như sau: 13; 21; 17; 14; 13; 17; 17; 10; 14; 9; 8; 18. Tìm khoảng biến thiên của mẫu số liệu đã cho.", "images": [], "explanation": "Cho mẫu số liệu như sau: 13; 21; 17; 14; 13; 17; 17; 10; 14; 9; 8; 18. Tìm khoảng biến thiên của mẫu số liệu đã cho.\n\nA. *${13}$.\t   B. ${14,25}$.\t    C. ${14}$.\t     D. ${14,19}$.\n\nLời giải:\n Chọn A \n Khoảng biến thiên của mẫu số liệu: $R=21-8=13$. \n\n", "options": [{"label": "A", "text": "${13}$.", "is_correct": true}, {"label": "B", "text": "${14,25}$.", "is_correct": false}, {"label": "C", "text": "${14}$.", "is_correct": false}, {"label": "D", "text": "${14,19}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 10", "part": 1, "type": "mc", "content": "Tìm tập nghiệm của bất phương trình ${3 x^{2} + 30 x + 75>0}$.", "images": [], "explanation": "Tìm tập nghiệm của bất phương trình ${3 x^{2} + 30 x + 75>0}$.\n\nA. $S=\\mathbb{R}$.\t   B. *$S=\\mathbb{R} \\backslash \\left\\{-5\\right\\}$.\t     C. $S=\\left(-5;+\\infty \\right)$.\t     D. $S=\\emptyset$.\n\nLời giải:\n Chọn B\nTa có $3 x^{2} + 30 x + 75=0$ có nghiệm kép $x=-5$ và hệ số $a=3>0$ nên tập nghiệm là: $S=\\mathbb{R} \\backslash \\left\\{-5\\right\\}$. \n\n", "options": [{"label": "A", "text": "$S=\\mathbb{R}$.", "is_correct": false}, {"label": "B", "text": "$S=\\mathbb{R} \\backslash \\left\\{-5\\right\\}$.", "is_correct": true}, {"label": "C", "text": "$S=\\left(-5;+\\infty \\right)$.", "is_correct": false}, {"label": "D", "text": "$S=\\emptyset$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 11", "part": 1, "type": "mc", "content": "Trong một cửa hàng có 17 cuốn vở ô li và 9 cuốn vở kẻ ngang. Hỏi có bao nhiêu cách chọn mua một cuốn vở ô li hoặc một cuốn vở kẻ ngang từ cửa hàng này?", "images": [], "explanation": "Trong một cửa hàng có 17 cuốn vở ô li và 9 cuốn vở kẻ ngang. Hỏi có bao nhiêu cách chọn mua một cuốn vở ô li hoặc một cuốn vở kẻ ngang từ cửa hàng này?\n\nA. *${26}$.\t   B. ${29}$.\t     C. ${8}$.\t     D. ${153}$.\n\nLời giải:\n Chọn A\nTheo quy tắc cộng ta có số cách chọn là: $17+9=26$.\n \n\n", "options": [{"label": "A", "text": "${26}$.", "is_correct": true}, {"label": "B", "text": "${29}$.", "is_correct": false}, {"label": "C", "text": "${8}$.", "is_correct": false}, {"label": "D", "text": "${153}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 12", "part": 1, "type": "mc", "content": "Có bao nhiêu số tự nhiên có ${7}$ chữ số khác nhau được lập từ ${7}$ chữ số ${1;2;...;7}$ .", "images": [], "explanation": " Có bao nhiêu số tự nhiên có ${7}$ chữ số khác nhau được lập từ ${7}$ chữ số ${1;2;...;7}$ .\n\nA. ${8!}$.\t   B. ${9!}$.\t    C. ${5!}$.\t     D. *${7!}$.\n\nLời giải:\n Chọn D\n Có ${7}!$ số tự nhiên có ${7}$ chữ số khác nhau được lập từ ${7}$ chữ số ${1;2;...;7}$  \n\n", "options": [{"label": "A", "text": "${8!}$.", "is_correct": false}, {"label": "B", "text": "${9!}$.", "is_correct": false}, {"label": "C", "text": "${5!}$.", "is_correct": false}, {"label": "D", "text": "${7!}$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 13", "part": 1, "type": "mc", "content": "Khai triển biểu thức $\\left(3 x - 1\\right)^{4}$ ta được kết quả là", "images": [], "explanation": "Khai triển biểu thức $\\left(3 x - 1\\right)^{4}$ ta được kết quả là\n\nA. $27 x^{3} - 27 x^{2} + 9 x - 1$.\t   B. $243 x^{5} - 405 x^{4} + 270 x^{3} - 90 x^{2} + 15 x - 1$.\t    C. *$81 x^{4} - 108 x^{3} + 54 x^{2} - 12 x + 1$.\t     D. $81 x^{4} + 108 x^{3} + 54 x^{2} + 12 x + 1$.\n\nLời giải:\n Chọn C\nÁp dụng công thức khai triển Niu-tơn ta được: \n\n$\\left(3 x - 1\\right)^{4}=81 x^{4} - 108 x^{3} + 54 x^{2} - 12 x + 1$. \n\n", "options": [{"label": "A", "text": "$27 x^{3} - 27 x^{2} + 9 x - 1$.", "is_correct": false}, {"label": "B", "text": "$243 x^{5} - 405 x^{4} + 270 x^{3} - 90 x^{2} + 15 x - 1$.", "is_correct": false}, {"label": "C", "text": "$81 x^{4} - 108 x^{3} + 54 x^{2} - 12 x + 1$.", "is_correct": true}, {"label": "D", "text": "$81 x^{4} + 108 x^{3} + 54 x^{2} + 12 x + 1$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 14", "part": 1, "type": "mc", "content": "Một cửa hàng có 27 cái bút bi khác nhau và 12 cái bút mực khác nhau. Chọn ngẫu nhiên một cái bút bi và một cái bút mực. Số phần tử của không gian mẫu là", "images": [], "explanation": "Một cửa hàng có 27 cái bút bi khác nhau và 12 cái bút mực khác nhau. Chọn ngẫu nhiên một cái bút bi và một cái bút mực. Số phần tử của không gian mẫu là\n\nA. ${39}$.\t   B. ${44}$.\t     C. *${324}$.\t     D. ${741}$.\n\nLời giải:\n Chọn C\nSố phần tử của không gian mẫu là: $n(\\Omega)=27.12=324$.\n \n\n", "options": [{"label": "A", "text": "${39}$.", "is_correct": false}, {"label": "B", "text": "${44}$.", "is_correct": false}, {"label": "C", "text": "${324}$.", "is_correct": true}, {"label": "D", "text": "${741}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 15", "part": 1, "type": "mc", "content": "Gieo ngẫu nhiên một con xúc sắc cân đối và đồng chất. Xác suất để xuất hiện mặt có số chấm chẵn là", "images": [], "explanation": " Gieo ngẫu nhiên một con xúc sắc cân đối và đồng chất. Xác suất để xuất hiện mặt có số chấm chẵn là\n\nA. ${\\frac{1}{8}}$  .\t   B. *${\\frac{1}{2}}$ .\t    C.  ${\\frac{3}{7}}$ .\t     D. ${\\frac{2}{7}}$  .\n\nLời giải:\n Chọn B \n  Xác suất để xuất hiện mặt mặt có số chấm chẵn là ${\\frac{1}{2}}$. \n\n", "options": [{"label": "A", "text": "${\\frac{1}{8}}$ .", "is_correct": false}, {"label": "B", "text": "${\\frac{1}{2}}$ .", "is_correct": true}, {"label": "C", "text": "${\\frac{3}{7}}$ .", "is_correct": false}, {"label": "D", "text": "${\\frac{2}{7}}$ .", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 16", "part": 1, "type": "mc", "content": "Trong mặt phẳng tọa độ ${Oxy}$, cho hai điểm $A(-9;10)$ và $H(-3;-4)$. Tìm độ dài đoạn thẳng ${AH}$.", "images": [], "explanation": "Trong mặt phẳng tọa độ ${Oxy}$, cho hai điểm $A(-9;10)$ và $H(-3;-4)$. Tìm độ dài đoạn thẳng ${AH}$.\n\nA. ${AH=20}$.   B. ${AH=18}$.    C. ${AH=232}$.     D. *${AH=2 \\sqrt{58}}$.\n\nLời giải:\n Chọn D \n ${AH=2 \\sqrt{58}}$. \n\n", "options": [{"label": "A", "text": "${AH=20}$.", "is_correct": false}, {"label": "B", "text": "${AH=18}$.", "is_correct": false}, {"label": "C", "text": "${AH=232}$.", "is_correct": false}, {"label": "D", "text": "${AH=2 \\sqrt{58}}$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 17", "part": 1, "type": "mc", "content": "Trong mặt phẳng tọa độ ${Oxy}$, cho điểm ${N(2;0)}$ và đường thẳng $d_1:- 4 x + 5 y - 7=0$. Tính khoảng cách từ điểm ${N(2;0)}$ đến đường thẳng ${d_1}$.", "images": [], "explanation": "Trong mặt phẳng tọa độ ${Oxy}$, cho điểm ${N(2;0)}$ và đường thẳng $d_1:- 4 x + 5 y - 7=0$. Tính khoảng cách từ điểm ${N(2;0)}$ đến đường thẳng ${d_1}$.\n\nA. *${ \\dfrac{15 \\sqrt{41}}{41}}$.\t   B. ${ 4}$.\t    C. ${ \\dfrac{63}{10}}$.\t     D. ${ \\dfrac{8}{5}}$.\n\nLời giải:\n Chọn A\n$ d(N,d_1)=\\dfrac{|(-4).2+5.0-7|} {\\sqrt{16+25}}=\\dfrac{15 \\sqrt{41}}{41}$. \n\n", "options": [{"label": "A", "text": "${ \\dfrac{15 \\sqrt{41}}{41}}$.", "is_correct": true}, {"label": "B", "text": "${ 4}$.", "is_correct": false}, {"label": "C", "text": "${ \\dfrac{63}{10}}$.", "is_correct": false}, {"label": "D", "text": "${ \\dfrac{8}{5}}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 18", "part": 1, "type": "mc", "content": "Trong mặt phẳng với hệ tọa độ $(Oxy)$, cho đường tròn ${(C)}:\\left(x + 3\\right)^{2}+\\left(y + 6\\right)^{2}=2304$. Bán kính của đường tròn ${(C)}$ là", "images": [], "explanation": "Trong mặt phẳng với hệ tọa độ $(Oxy)$, cho đường tròn ${(C)}:\\left(x + 3\\right)^{2}+\\left(y + 6\\right)^{2}=2304$. Bán kính của đường tròn ${(C)}$ là\n\nA. ${R=2304}$.\t   B. ${R=96}$.\t    C. *${R=48}$.\t    D. ${R=4 \\sqrt{3}}$.\n\nLời giải:\n Chọn C\nĐường tròn ${(C)}$ có tọa độ bán kính là: $R=\\sqrt{2304}=48$. \n\n", "options": [{"label": "A", "text": "${R=2304}$.", "is_correct": false}, {"label": "B", "text": "${R=96}$.", "is_correct": false}, {"label": "C", "text": "${R=48}$.", "is_correct": true}, {"label": "D", "text": "${R=4 \\sqrt{3}}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 19", "part": 1, "type": "mc", "content": "Trong mặt phẳng ${Oxy}$, cho elip $ {(E)}:\\frac{x^{2}}{400}+\\dfrac{y^2}{289}=1$. Độ dài tiêu cự bằng", "images": [], "explanation": "Trong mặt phẳng ${Oxy}$, cho elip $ {(E)}:\\frac{x^{2}}{400}+\\dfrac{y^2}{289}=1$. Độ dài tiêu cự bằng\n\nA. ${40}$.\t   B. ${4 \\sqrt{5}}$.\t    C. *${2 \\sqrt{111}}$.\t    D. ${34}$.\n\nLời giải:\n Chọn C\nTa có: $c^2=a^2-b^2=400-289=111 \\Rightarrow c=\\sqrt{111}$. Độ dài tiêu cự bằng $2c={2 \\sqrt{111}}$. \n\n", "options": [{"label": "A", "text": "${40}$.", "is_correct": false}, {"label": "B", "text": "${4 \\sqrt{5}}$.", "is_correct": false}, {"label": "C", "text": "${2 \\sqrt{111}}$.", "is_correct": true}, {"label": "D", "text": "${34}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 20", "part": 1, "type": "mc", "content": "Cho hai tập hợp $F=\\{x\\in \\mathbb{R}| -1<x<7\\}$ và $B=\\{x\\in \\mathbb{R}| 4<x<10\\}$. Tập hợp $F\\backslash B$ là", "images": [], "explanation": "Cho hai tập hợp $F=\\{x\\in \\mathbb{R}| -1<x<7\\}$ và $B=\\{x\\in \\mathbb{R}| 4<x<10\\}$.  Tập hợp $F\\backslash B$ là\nA. $F\\backslash B=(4;7]$.\t   B. $F\\backslash B=(4;10)$.\t    C. $F\\backslash B=(7;10)$.\t     D. *$F\\backslash B=(-1;4]$.\n\nLời giải:\n Chọn D \n $F=\\{x\\in \\mathbb{R}| -1<x<7\\}=(-1;7)$.\n\n$B=\\{x\\in \\mathbb{R}| 4<x<10\\}=(4;10)$.\n\n$F\\backslash B=(-1;4]$. \n\n", "options": [{"label": "A", "text": "$F\\backslash B=(4;7]$.", "is_correct": false}, {"label": "B", "text": "$F\\backslash B=(4;10)$.", "is_correct": false}, {"label": "C", "text": "$F\\backslash B=(7;10)$.", "is_correct": false}, {"label": "D", "text": "$F\\backslash B=(-1;4]$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 21", "part": 1, "type": "mc", "content": "Trong các phát biểu sau phát biểu nào là mệnh đề đúng?", "images": [], "explanation": "Trong các phát biểu sau phát biểu nào là mệnh đề đúng?\n\nA. Bạn Hồng có thích học môn Văn không?.\n   B. *${31}$ là số thực.\n    C. ${64}$ chia hết cho ${7}$.\n     D. Phương trình ${x^{2} - 9 x + 18=0}$ vô nghiệm.\n\nLời giải:\n Chọn B \n ${31}$ là số thực là khẳng định đúng. \n\n", "options": [{"label": "A", "text": "Bạn Hồng có thích học môn Văn không?.", "is_correct": false}, {"label": "B", "text": "${31}$ là số thực.", "is_correct": true}, {"label": "C", "text": "${64}$ chia hết cho ${7}$.", "is_correct": false}, {"label": "D", "text": "Phương trình ${x^{2} - 9 x + 18=0}$ vô nghiệm.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 22", "part": 1, "type": "mc", "content": "Trong các hàm số sau, hàm số nào là hàm số bậc hai?", "images": [], "explanation": " Trong các hàm số sau, hàm số nào là hàm số bậc hai?\n\nA. $y=\\frac{1}{\\sqrt{2 x + 5}} $.\t   B. $y=\\frac{1}{4 x^{2} - 16}$ .\t    C.  $y=\\frac{2 x - 4}{2 - x}$.\t     D. * $y=4 x^{2} - x - 2$.\n\nLời giải:\n Chọn D \n  Hàm số bậc hai là $y=4 x^{2} - x - 2$. \n\n", "options": [{"label": "A", "text": "$y=\\frac{1}{\\sqrt{2 x + 5}} $.", "is_correct": false}, {"label": "B", "text": "$y=\\frac{1}{4 x^{2} - 16}$ .", "is_correct": false}, {"label": "C", "text": "$y=\\frac{2 x - 4}{2 - x}$.", "is_correct": false}, {"label": "D", "text": "$y=4 x^{2} - x - 2$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 23", "part": 1, "type": "mc", "content": "Cho tam giác ${ABC}$ có ${BC=a, AC=b, AB=c}$. Trong các khẳng định sau, khẳng định nào là khẳng định đúng?", "images": [], "explanation": "Cho tam giác ${ABC}$ có ${BC=a, AC=b, AB=c}$. Trong các khẳng định sau, khẳng định nào là khẳng định đúng?\nA. *$c^2=a^2+b^2-2ab\\cos C$.\t   B. $b^2=a^2+c^2-2ac\\sin B$.\n    C. $a^2=b^2+c^2-2bc\\sin A$.\t     D. $c^2=a^2-b^2+2ab\\cos C$.\n\nLời giải:\n Chọn A \n $c^2=a^2+b^2-2ab\\cos C$ là khẳng định đúng. \n\n", "options": [{"label": "A", "text": "$c^2=a^2+b^2-2ab\\cos C$.", "is_correct": true}, {"label": "B", "text": "$b^2=a^2+c^2-2ac\\sin B$.", "is_correct": false}, {"label": "C", "text": "$a^2=b^2+c^2-2bc\\sin A$.", "is_correct": false}, {"label": "D", "text": "$c^2=a^2-b^2+2ab\\cos C$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 24", "part": 1, "type": "mc", "content": "Có bao nhiêu cách xếp ${4}$ bạn vào một hàng ngang.", "images": [], "explanation": "Có bao nhiêu cách xếp ${4}$ bạn vào một hàng ngang.\n\nA. ${16}$.\t   B. ${4}$.\t     C. *${24}$.\t     D. ${12}$.\n\nLời giải:\n Chọn C\nMỗi cách chọn là một hoán vị của ${4}$ phần tử.\n Số cách chọn là: ${4!=24}$.\n \n\n", "options": [{"label": "A", "text": "${16}$.", "is_correct": false}, {"label": "B", "text": "${4}$.", "is_correct": false}, {"label": "C", "text": "${24}$.", "is_correct": true}, {"label": "D", "text": "${12}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 25", "part": 1, "type": "mc", "content": "Trong mặt phẳng tọa độ ${Oxy}$, cho đường thẳng ${d}:\\left\\{ \\begin{array}{l}x = -4\\\\ y = -4+2t\\end{array} \\right.,t \\in \\mathbb{R}$. Véctơ nào sau đây là một véctơ chỉ phương của đường thẳng ${d}$?", "images": [], "explanation": "Trong mặt phẳng tọa độ ${Oxy}$, cho đường thẳng ${d}:\\left\\{ \\begin{array}{l}x = -4\\\\ y = -4+2t\\end{array} \\right.,t \\in \\mathbb{R}$. Véctơ nào sau đây là một véctơ chỉ phương của đường thẳng ${d}$?\n\nA. ${\\overrightarrow{{u}}=(2;8)}$.\t   B. *${\\overrightarrow{{u}}=(0;8)}$.\t     C. ${\\overrightarrow{{u}}=(8;0)}$.\t     D. ${\\overrightarrow{{u}}=(-2;-8)}$.\n\nLời giải:\n Chọn B\n$d:\\left\\{ \\begin{array}{l}x = -4\\\\ y = -4+2t\\end{array} \\right.,t \\in \\mathbb{R}$ có một véctơ chỉ phương là $\\overrightarrow{u}=(0;2)$ hoặc $\\overrightarrow{u}=(0;-2)$. \n\n", "options": [{"label": "A", "text": "${\\overrightarrow{{u}}=(2;8)}$.", "is_correct": false}, {"label": "B", "text": "${\\overrightarrow{{u}}=(0;8)}$.", "is_correct": true}, {"label": "C", "text": "${\\overrightarrow{{u}}=(8;0)}$.", "is_correct": false}, {"label": "D", "text": "${\\overrightarrow{{u}}=(-2;-8)}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 26", "part": 1, "type": "mc", "content": "Trong mặt phẳng với hệ tọa độ $(Oxy)$, cho đường tròn ${(C)}:\\left(x - 7\\right)^{2}+y^{2}=90$. Tọa độ tâm ${I}$ của đường tròn ${(C)}$ là", "images": [], "explanation": "Trong mặt phẳng với hệ tọa độ $(Oxy)$, cho đường tròn ${(C)}:\\left(x - 7\\right)^{2}+y^{2}=90$. Tọa độ tâm ${I}$ của đường tròn ${(C)}$ là\n\nA. ${I(0;-7)}$.\t   B. *${I(7;0)}$.\t    C. ${I(-7;0)}$.\t    D. ${I(0;7)}$.\n\nLời giải:\n Chọn B\nĐường tròn ${(C)}$ có tọa độ tâm là: ${I(7;0)}$. \n\n", "options": [{"label": "A", "text": "${I(0;-7)}$.", "is_correct": false}, {"label": "B", "text": "${I(7;0)}$.", "is_correct": true}, {"label": "C", "text": "${I(-7;0)}$.", "is_correct": false}, {"label": "D", "text": "${I(0;7)}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}, {"title": "Câu 27", "part": 1, "type": "mc", "content": "Trong mặt phẳng tọa độ ${Oxy}$, cho hai điểm $M(-1;-6)$ và $C(3;-7)$. Tìm tọa độ véctơ $\\overrightarrow{MC}$.", "images": [], "explanation": "Trong mặt phẳng tọa độ ${Oxy}$, cho hai điểm $M(-1;-6)$ và $C(3;-7)$. Tìm tọa độ véctơ $\\overrightarrow{MC}$.\n\n\nA. ${\\overrightarrow{MC}=(1;- \\frac{13}{2})}$.   B. ${\\overrightarrow{MC}=(-4;1)}$.    C. ${\\overrightarrow{MC}=(2;-13)}$.     D. *${\\overrightarrow{MC}=(4;-1)}$.\n\nLời giải:\n Chọn D \n $\\overrightarrow{MC}=(4;-1)$. \n\n", "options": [{"label": "A", "text": "${\\overrightarrow{MC}=(1;- \\frac{13}{2})}$.", "is_correct": false}, {"label": "B", "text": "${\\overrightarrow{MC}=(-4;1)}$.", "is_correct": false}, {"label": "C", "text": "${\\overrightarrow{MC}=(2;-13)}$.", "is_correct": false}, {"label": "D", "text": "${\\overrightarrow{MC}=(4;-1)}$.", "is_correct": true}], "correct_answer": "", "image_paths": []}, {"title": "Câu 28", "part": 1, "type": "mc", "content": "Trong mặt phẳng tọa độ ${Oxy}$, cho đường thẳng ${d}:- 5 x - 3 y=0$. Véctơ nào sau đây là một véctơ pháp tuyến của đường thẳng ${d}$?", "images": [], "explanation": "Trong mặt phẳng tọa độ ${Oxy}$, cho đường thẳng ${d}:- 5 x - 3 y=0$. Véctơ nào sau đây là một véctơ pháp tuyến của đường thẳng ${d}$?\n\nA. ${\\overrightarrow{{n}}=(5;-3)}$.\t   B. *${\\overrightarrow{{n}}=(5;3)}$.\t     C. ${\\overrightarrow{{n}}=(-3;-5)}$.\t     D. ${\\overrightarrow{{n}}=(3;5)}$.\n\nLời giải:\n Chọn B\n$d:- 5 x - 3 y=0$ có một véctơ pháp tuyến là $\\overrightarrow{n}=(-5;-3)$ hoặc $\\overrightarrow{n}=(5;3)$. \n\n", "options": [{"label": "A", "text": "${\\overrightarrow{{n}}=(5;-3)}$.", "is_correct": false}, {"label": "B", "text": "${\\overrightarrow{{n}}=(5;3)}$.", "is_correct": true}, {"label": "C", "text": "${\\overrightarrow{{n}}=(-3;-5)}$.", "is_correct": false}, {"label": "D", "text": "${\\overrightarrow{{n}}=(3;5)}$.", "is_correct": false}], "correct_answer": "", "image_paths": []}];
+    initSlides(data); initImageZoom();
+  } catch(err) {
+    document.body.innerHTML = "<div style='padding:30px; text-align:center; font-family:sans-serif;'><h2 style='color:#dc2626; font-size:24px;'>⚠️ LỖI HIỂN THỊ</h2><p style='font-size:18px; color:#334155;'>Không thể tải giao diện bài thi.</p></div>";
+  }
+});
+</script>
+</body>
+</html>
